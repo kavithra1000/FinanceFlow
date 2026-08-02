@@ -1,7 +1,7 @@
 import React from 'react'
 import { Metadata } from 'next'
 import DocPageLayout from '@/components/shared/DocPageLayout'
-import { EyeOff, Database, Trash2, Users } from 'lucide-react'
+import { EyeOff, Database, Trash2 } from 'lucide-react'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | FinzFlow',
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 p-5">
             <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
                 <EyeOff className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
@@ -100,7 +100,7 @@ export default function PrivacyPage() {
           </div>
           <div className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 p-5">
             <div className="flex items-start gap-3">
-              <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
                 <Database className="w-5 h-5 text-emerald-600" />
               </div>
               <div>

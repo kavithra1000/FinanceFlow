@@ -82,7 +82,7 @@ export default function TermsPage() {
         </p>
         <div className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 p-5">
           <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
+            <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
               <ShieldAlert className="w-5 h-5 text-emerald-600" />
             </div>
             <div>
@@ -119,7 +119,7 @@ export default function TermsPage() {
           ].map(({ icon: Icon, label, body }) => (
             <div key={label} className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 p-5">
               <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
+                <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 group-hover:bg-emerald-100 transition-colors flex items-center justify-center">
                   <Icon className="w-5 h-5 text-emerald-600" />
                 </div>
                 <div>
@@ -145,7 +145,7 @@ export default function TermsPage() {
         </p>
         <div className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm p-5">
           <div className="flex items-start gap-4">
-            <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+            <div className="shrink-0 w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
               <AlertTriangle className="w-5 h-5 text-amber-500" />
             </div>
             <div>

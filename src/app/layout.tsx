@@ -19,7 +19,6 @@ export default function RootLayout({
         <body
           className="font-sans antialiased scroll-smooth"
         >
-          
           {children}
         </body>
       </html>
