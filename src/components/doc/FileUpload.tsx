@@ -64,13 +64,17 @@ const FileUpload = () => {
 
       const data = await response.json()
 
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to process files. Please try again.')
+      }
+
       setResult(
         null, // No file blob yet
         data.summary,
         data.transactions
       )
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setError(err instanceof Error ? err.message : 'Something went wrong while processing your files.')
     } finally {
       setLoading(false)
     }

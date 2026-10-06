@@ -6,7 +6,7 @@
 
 ## 📊 Phase Progress Overview
 
-- [ ] **Phase 1: Critical Showstoppers (Immediate Revenue & Data Fixes)** *(0/6 Complete)*
+- [x] **Phase 1: Critical Showstoppers (Immediate Revenue & Data Fixes)** *(4/6 Done, 2 Pending Lemon Squeezy Config)*
 - [ ] **Phase 2: Project Architecture Skill & Code Quality Standards** *(0/3 Complete)*
 - [ ] **Phase 3: Object Storage Integration (Bypass Vercel 4.5MB Limit)** *(0/4 Complete)*
 - [ ] **Phase 4: Asynchronous Job Processing & Queue** *(0/4 Complete)*
@@ -19,35 +19,31 @@
 ## 🔴 Phase 1: Critical Showstoppers (Immediate Revenue & Data Fixes)
 *Objective: Eliminate severe data loss bugs, enable payments, and fix UI crash points.*
 
-- [ ] **Task 1.1: Fix Catastrophic Data Loss in Text Cleaner**
+- [x] **Task 1.1: Fix Catastrophic Data Loss in Text Cleaner**
   - **File**: [`src/utils/clean-text.ts`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/utils/clean-text.ts)
-  - **Issue**: Drops legitimate recurring transactions appearing >2 times (e.g. daily coffee, weekly groceries, recurring payroll) and strips descriptions containing keywords like "bank", "account", "transfer".
-  - **Acceptance Criteria**: Only filter true statement boilerplate headers/footers; never drop recurring transaction lines based on frequency.
+  - **Status**: ✅ Completed. Transaction lines with dates or amounts are preserved unconditionally. Recurring lines and banking terms in valid transactions are no longer dropped.
 
-- [ ] **Task 1.2: Fix Lemon Squeezy Checkout Endpoint & Environment Variables**
+- [ ] **Task 1.2: Fix Lemon Squeezy Checkout Endpoint & Environment Variables** *(Paused: Awaiting user Lemon Squeezy configuration)*
   - **Files**: [`src/app/api/checkout/route.ts`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/app/api/checkout/route.ts), [`.env.local`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/.env.local)
   - **Issue**: Endpoint URL is invalid (`/v1/checkout_sessions` does not exist); env variable names mismatch between code (`LEMON_SQUEEZY_MONTHLY_VARIANT_ID`) and `.env.local` (`NEXT_PUBLIC_...`).
   - **Acceptance Criteria**: Align env variable keys and update route to use Lemon Squeezy's official `/v1/checkouts` JSON:API payload format. Checkout redirects successfully.
 
-- [ ] **Task 1.3: Secure Checkout Route with Server-Side Auth**
+- [ ] **Task 1.3: Secure Checkout Route with Server-Side Auth** *(Paused: Awaiting user Lemon Squeezy configuration)*
   - **File**: [`src/app/api/checkout/route.ts`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/app/api/checkout/route.ts)
   - **Issue**: Route currently accepts `userId` from the unverified JSON body, allowing identity spoofing.
   - **Acceptance Criteria**: Extract authenticated `userId` directly from Clerk's `auth()` helper.
 
-- [ ] **Task 1.4: Fix Client-Side Error Handling in File Upload**
+- [x] **Task 1.4: Fix Client-Side Error Handling in File Upload**
   - **File**: [`src/components/doc/FileUpload.tsx`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/components/doc/FileUpload.tsx)
-  - **Issue**: Code ignores `!response.ok` on fetch failure (e.g. 403 quota reached, 500 error), opening an empty modal or breaking UI.
-  - **Acceptance Criteria**: Check `response.ok`; display explicit toast or error banner with server error message.
+  - **Status**: ✅ Completed. Added `!response.ok` check to catch server error responses (e.g. 403 quota exceeded, 500 server error) and show explicit error messages to users.
 
-- [ ] **Task 1.5: Fix Memory Leak in PDF Thumbnail Canvas**
+- [x] **Task 1.5: Fix Memory Leak in PDF Thumbnail Canvas**
   - **File**: [`src/components/doc/PdfThumbnail.tsx`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/components/doc/PdfThumbnail.tsx)
-  - **Issue**: Creates Object URLs with `URL.createObjectURL(file)` without revoking them on unmount.
-  - **Acceptance Criteria**: Add `URL.revokeObjectURL(url)` in `useEffect` cleanup return.
+  - **Status**: ✅ Completed. Object URLs are now revoked on unmount via `URL.revokeObjectURL(url)` and rendering errors are safely caught.
 
-- [ ] **Task 1.6: Fix Auth Directory Name Typo**
-  - **Directory**: [`src/app/(auth)/sign-up/[[...sing-up]]`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/app/(auth)/sign-up/[[...sing-up]])
-  - **Issue**: Typo in folder name `[[...sing-up]]` instead of `[[...sign-up]]`.
-  - **Acceptance Criteria**: Rename folder to `[[...sign-up]]`.
+- [x] **Task 1.6: Fix Auth Directory Name Typo**
+  - **Directory**: [`src/app/(auth)/sign-up/[[...sign-up]]`](file:///C:/Users/USER/Desktop/Project/saas/FinanceFlow/src/app/(auth)/sign-up/[[...sign-up]])
+  - **Status**: ✅ Completed. Renamed folder from `[[...sing-up]]` to `[[...sign-up]]`.
 
 ---
 

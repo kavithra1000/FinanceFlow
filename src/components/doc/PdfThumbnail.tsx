@@ -16,35 +16,41 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
 
   useEffect(() => {
     let isMounted = true
+    const url = URL.createObjectURL(file)
 
     const renderPdf = async () => {
-      const url = URL.createObjectURL(file)
+      try {
+        const loadingTask = pdfjsLib.getDocument(url)
+        const pdf = await loadingTask.promise
+        const page = await pdf.getPage(1)
 
-      const pdf = await pdfjsLib.getDocument(url).promise
-      const page = await pdf.getPage(1)
+        const viewport = page.getViewport({ scale: 0.5 })
+        const canvas = canvasRef.current
+        if (!canvas || !isMounted) return
 
-      const viewport = page.getViewport({ scale: 0.5 })
-      const canvas = canvasRef.current
-      if (!canvas || !isMounted) return
+        const context = canvas.getContext('2d')
+        if (!context) return
 
-      const context = canvas.getContext('2d')
-      if (!context) return
+        canvas.width = viewport.width
+        canvas.height = viewport.height
 
-      canvas.width = viewport.width
-      canvas.height = viewport.height
-
-      // ✅ Correct render params
-      await page.render({
-        canvas,
-        canvasContext: context,
-        viewport,
-      }).promise
+        await page.render({
+          canvas,
+          canvasContext: context,
+          viewport,
+        }).promise
+      } catch (err) {
+        if (isMounted) {
+          console.warn('Failed to render PDF thumbnail preview:', err)
+        }
+      }
     }
 
     renderPdf()
 
     return () => {
       isMounted = false
+      URL.revokeObjectURL(url)
     }
   }, [file])
 
