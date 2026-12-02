@@ -47,7 +47,13 @@ next-env.d.ts
 /src/generated/prisma
 
 # AI Skills
-.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/add-bank-parser/
+!/.agents/skills/write-tests/
+!/.agents/skills/paddle-webhook/
+!/.agents/skills/release-checklist/
 .claude/
 .windsurf/
 skills-lock.json

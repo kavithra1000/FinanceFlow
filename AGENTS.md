@@ -27,3 +27,6 @@ Follow [the implementation workflow](docs/WORKFLOW.md) and
 [the pull request template](.github/pull_request_template.md). Plan non-trivial
 work before editing and use one task per branch. Use Conventional Commits and
 document verification, rollout, and rollback as applicable.
+
+Use the repo skills in `.agents/skills/` for parser changes, test work, approved
+Paddle webhook changes, and release reviews.
