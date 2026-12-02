@@ -4,9 +4,7 @@ import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_APP_URL || "https://finzflow.com",
-  ),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://finzflow.com"),
   title: {
     default: "Bank Statement to Excel Converter | FinzFlow",
     template: "%s | FinzFlow",
@@ -37,14 +35,24 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en" className="scroll-smooth">
+      <html lang="en" className="scroll-smooth" suppressHydrationWarning>
         <head>
-          <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-          <link rel="preload" href="/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link
+            rel="preload"
+            href="/fonts/inter-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
+          <link
+            rel="preload"
+            href="/fonts/jetbrains-mono-latin.woff2"
+            as="font"
+            type="font/woff2"
+            crossOrigin="anonymous"
+          />
         </head>
-        <body className="font-sans antialiased bg-white text-[#111413]">
-          {children}
-        </body>
+        <body className="font-sans antialiased bg-white text-[#111413]">{children}</body>
       </html>
     </ClerkProvider>
   );

@@ -1,13 +1,13 @@
-'use client'
+"use client";
 
-import React from 'react'
+import React from "react";
 
 interface ErrorMessageProps {
-  message: string
+  message: string;
 }
 
 const ErrorMessage: React.FC<ErrorMessageProps> = ({ message }) => (
-  <p className="text-red-500 font-medium">{message}</p>
-)
+  <p className="text-destructive font-medium">{message}</p>
+);
 
-export default ErrorMessage
+export default ErrorMessage;

@@ -16,7 +16,9 @@ const navLinks = [
 
 const emptySubscribe = () => () => {};
 
-const Header = () => {
+const Header = ({ themed = false }: { themed?: boolean }) => {
+  const color = (defaultClass: string, themedClass: string) =>
+    themed ? themedClass : defaultClass;
   const pathname = usePathname();
   const { isLoaded, isSignedIn } = useAuth();
   const [open, setOpen] = useState(false);
@@ -51,16 +53,22 @@ const Header = () => {
   return (
     <>
       <header className="fixed top-4 sm:top-7 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] max-w-[1040px]">
-        <div className="flex h-[60px] items-center justify-between rounded-full bg-[#111413] px-4 sm:px-5 shadow-[0_4px_14px_rgba(17,20,19,0.06)] border border-white/5">
+        <div
+          className={`flex h-[60px] items-center justify-between rounded-full px-4 sm:px-5 border ${color("bg-[#111413] shadow-[0_4px_14px_rgba(17,20,19,0.06)] border-white/5", "bg-card text-card-foreground shadow-md border-border")}`}
+        >
           {/* Brand */}
           <Link href="/" className="group flex items-center gap-2.5 shrink-0">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#10b981] transition-transform duration-200 group-hover:scale-105">
+            <span
+              className={`flex h-8 w-8 items-center justify-center rounded-[10px] transition-transform duration-200 group-hover:scale-105 ${color("bg-[#10b981]", "bg-primary")}`}
+            >
               <FileSpreadsheet
-                className="h-[18px] w-[18px] text-white"
+                className={`h-[18px] w-[18px] ${color("text-white", "text-primary-foreground")}`}
                 strokeWidth={2}
               />
             </span>
-            <span className="text-[17px] font-bold tracking-tight text-white">
+            <span
+              className={`text-[17px] font-bold tracking-tight ${color("text-white", "text-card-foreground")}`}
+            >
               FinzFlow
             </span>
           </Link>
@@ -78,8 +86,11 @@ const Header = () => {
                   href={item.href}
                   className={`text-[14px] font-medium transition-colors duration-200 ${
                     active
-                      ? "text-[#10b981]"
-                      : "text-white hover:text-[#10b981]"
+                      ? color("text-[#10b981]", "text-foreground underline underline-offset-4")
+                      : color(
+                          "text-white hover:text-[#10b981]",
+                          "text-muted-foreground hover:text-foreground",
+                        )
                   }`}
                 >
                   {item.label}
@@ -94,7 +105,7 @@ const Header = () => {
               <>
                 <Link
                   href="/doc"
-                  className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4.5 text-[14px] font-medium text-[#111413] hover:bg-[#ecf7f1] active:scale-[0.98] transition-all duration-200"
+                  className={`inline-flex h-9 items-center justify-center rounded-full px-4.5 text-[14px] font-medium active:scale-[0.98] transition-all duration-200 ${color("bg-white text-[#111413] hover:bg-[#ecf7f1]", "bg-primary text-primary-foreground hover:bg-primary/90")}`}
                 >
                   Open Converter
                 </Link>
@@ -110,13 +121,13 @@ const Header = () => {
               <>
                 <Link
                   href="/sign-in"
-                  className="text-[14px] font-medium text-white hover:text-[#10b981] transition-colors"
+                  className={`text-[14px] font-medium transition-colors ${color("text-white hover:text-[#10b981]", "text-foreground hover:text-muted-foreground")}`}
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/doc"
-                  className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4.5 text-[14px] font-medium text-[#111413] hover:bg-[#ecf7f1] active:scale-[0.98] transition-all duration-200"
+                  className={`inline-flex h-9 items-center justify-center rounded-full px-4.5 text-[14px] font-medium active:scale-[0.98] transition-all duration-200 ${color("bg-white text-[#111413] hover:bg-[#ecf7f1]", "bg-primary text-primary-foreground hover:bg-primary/90")}`}
                 >
                   Start Free
                 </Link>
@@ -128,14 +139,14 @@ const Header = () => {
           <div className="relative md:hidden" ref={menuRef}>
             <button
               onClick={() => setOpen((prev) => !prev)}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
+              className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${color("text-white hover:bg-white/10", "text-foreground hover:bg-accent")}`}
               aria-label="Toggle Menu"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
             <div
-              className={`absolute right-0 top-[calc(100%+12px)] w-60 rounded-2xl bg-[#111413] border border-[#29312d] p-4 shadow-2xl transition-all duration-200 origin-top-right ${
+              className={`absolute right-0 top-[calc(100%+12px)] w-60 rounded-2xl border p-4 shadow-2xl transition-all duration-200 origin-top-right ${color("bg-[#111413] border-[#29312d]", "bg-popover border-border")} ${
                 open
                   ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
                   : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
@@ -147,20 +158,20 @@ const Header = () => {
                     key={item.label}
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className="rounded-xl px-3 py-2 text-[14px] font-medium text-white hover:bg-[#1c211f] hover:text-[#10b981] transition-colors"
+                    className={`rounded-xl px-3 py-2 text-[14px] font-medium transition-colors ${color("text-white hover:bg-[#1c211f] hover:text-[#10b981]", "text-popover-foreground hover:bg-accent hover:text-accent-foreground")}`}
                   >
                     {item.label}
                   </Link>
                 ))}
               </div>
-              <div className="my-3 h-px bg-[#29312d]" />
+              <div className={`my-3 h-px ${color("bg-[#29312d]", "bg-border")}`} />
               <div className="flex flex-col gap-2">
                 {showSignedIn ? (
                   <>
                     <Link
                       href="/doc"
                       onClick={() => setOpen(false)}
-                      className="rounded-full bg-[#10b981] px-4 py-2 text-center text-[14px] font-medium text-[#111413]"
+                      className={`rounded-full px-4 py-2 text-center text-[14px] font-medium ${color("bg-[#10b981] text-[#111413]", "bg-primary text-primary-foreground")}`}
                     >
                       Open Converter
                     </Link>
@@ -173,14 +184,14 @@ const Header = () => {
                     <Link
                       href="/sign-in"
                       onClick={() => setOpen(false)}
-                      className="rounded-full border border-[#2f3834] bg-[#1c211f] px-4 py-2 text-center text-[14px] font-medium text-white hover:bg-[#252c29] transition-colors"
+                      className={`rounded-full border px-4 py-2 text-center text-[14px] font-medium transition-colors ${color("border-[#2f3834] bg-[#1c211f] text-white hover:bg-[#252c29]", "border-border bg-secondary text-secondary-foreground hover:bg-accent")}`}
                     >
                       Sign In
                     </Link>
                     <Link
                       href="/doc"
                       onClick={() => setOpen(false)}
-                      className="rounded-full bg-[#10b981] px-4 py-2 text-center text-[14px] font-medium text-[#111413] hover:bg-[#059669] hover:text-white transition-colors"
+                      className={`rounded-full px-4 py-2 text-center text-[14px] font-medium transition-colors ${color("bg-[#10b981] text-[#111413] hover:bg-[#059669] hover:text-white", "bg-primary text-primary-foreground hover:bg-primary/90")}`}
                     >
                       Start Free
                     </Link>

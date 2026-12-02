@@ -1,18 +1,16 @@
-
-import Header from '@/components/landing/Header'
-import Footer from '@/components/landing/Footer'
-import PricingSection from '@/components/price/PricingSection'
-import { legacyBillingEnabled } from '@/lib/legacy-billing'
+import Header from "@/components/landing/Header";
+import Footer from "@/components/landing/Footer";
+import PricingSection from "@/components/price/PricingSection";
+import { legacyBillingEnabled } from "@/lib/legacy-billing";
 
 const Page = () => {
   return (
     <div className="font-sans">
-      <Header />
+      <Header themed />
       <PricingSection checkoutEnabled={legacyBillingEnabled} />
-      <Footer />
-
+      <Footer themed />
     </div>
-  )
-}
+  );
+};
 
-export default Page
+export default Page;
