@@ -1,5 +1,5 @@
 // src/services/ai-service.ts
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, type Part } from '@google/genai';
 import type { TransactionRow } from '@/types/transaction';
 
 const client = new GoogleGenAI({
@@ -33,7 +33,7 @@ export async function getStructuredData(
   retryCount = 0
 ): Promise<TransactionRow[]> {
   try {
-    const parts: any[] = [
+    const parts: Part[] = [
       {
         text: `You are a bank statement parser. Extract ALL transactions from the provided content into the requested schema.`
       }

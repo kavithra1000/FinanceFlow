@@ -4,8 +4,6 @@ import { cleanExtractedText } from '@/utils/clean-text';
 import { getStructuredData } from './ai-service';
 import type { TransactionRow } from '@/types/transaction';
 
-const delay = (ms: number) => new Promise(res => setTimeout(res, ms));
-
 export async function processFilesBatch(files: File[]): Promise<{ success: TransactionRow[]; failed: { fileName: string; error: string }[] }> {
   const tasks = files.map(async (file) => {
     try {

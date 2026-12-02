@@ -2,18 +2,13 @@
 import { useState, useEffect, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { SignedIn, SignedOut, SignInButton, UserButton } from '@clerk/nextjs'
+import { ClerkLoaded, SignedIn, SignedOut, SignInButton, UserButton } from '@clerk/nextjs'
 import { Button } from '../ui/button'
 import { Menu, X } from 'lucide-react'
 
 const Header = () => {
   const [open, setOpen] = useState(false)
-  const [isMounted, setIsMounted] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    setIsMounted(true)
-  }, [])
 
   useEffect(() => {
     const handleResize = () => { if (window.innerWidth >= 768) setOpen(false) }
@@ -48,8 +43,7 @@ const Header = () => {
 
           {/* Desktop Nav */}
           <nav className="hidden items-center gap-6 md:flex">
-            {isMounted && (
-              <>
+              <ClerkLoaded>
                 <SignedOut>
                   <SignInButton>
                     <Button variant="outline" size="sm">
@@ -71,8 +65,7 @@ const Header = () => {
                     />
                   </div>
                 </SignedIn>
-              </>
-            )}
+              </ClerkLoaded>
           </nav>
 
           {/* Mobile: Hamburger only */}
@@ -105,8 +98,7 @@ const Header = () => {
               }}
             >
               <div className="flex flex-col gap-2 p-4">
-                {isMounted && (
-                  <>
+                  <ClerkLoaded>
                     <SignedOut>
                       <SignInButton>
                         <Button variant="outline" className="w-full" size="sm">
@@ -128,8 +120,7 @@ const Header = () => {
                         />
                       </div>
                     </SignedIn>
-                  </>
-                )}
+                  </ClerkLoaded>
               </div>
             </div>
           </div>
