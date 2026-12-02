@@ -19,7 +19,10 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
 
     const renderPdf = async () => {
       try {
-        const loadingTask = pdfjsLib.getDocument(url);
+        const loadingTask = pdfjsLib.getDocument({
+          url,
+          verbosity: pdfjsLib.VerbosityLevel.ERRORS,
+        });
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
 
@@ -38,10 +41,8 @@ export default function PdfThumbnail({ file }: PdfThumbnailProps) {
           canvasContext: context,
           viewport,
         }).promise;
-      } catch (err) {
-        if (isMounted) {
-          console.warn("Failed to render PDF thumbnail preview:", err);
-        }
+      } catch {
+        // The file remains listed even when a thumbnail cannot be rendered.
       }
     };
 

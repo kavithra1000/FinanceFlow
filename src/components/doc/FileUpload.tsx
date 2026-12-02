@@ -11,6 +11,8 @@ import { usePdfStore } from "@/stores/usePdfStore";
 import { useResultStore } from "@/stores/useResultStore";
 import { useUser } from "@clerk/nextjs";
 
+const conversionErrorMessage = "We couldn't process your files. Please try again.";
+
 const FileUpload = () => {
   // -------------------- PDF Store --------------------
   const selectedFiles = usePdfStore((state) => state.selectedFiles);
@@ -65,7 +67,17 @@ const FileUpload = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Failed to process files. Please try again.");
+        const requestId = response.headers.get("x-request-id");
+        if (response.status >= 500) {
+          setError(
+            requestId
+              ? `${conversionErrorMessage} Reference: ${requestId}`
+              : conversionErrorMessage,
+          );
+        } else {
+          setError(typeof data?.error === "string" ? data.error : conversionErrorMessage);
+        }
+        return;
       }
 
       setResult(
@@ -73,10 +85,8 @@ const FileUpload = () => {
         data.summary,
         data.transactions,
       );
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Something went wrong while processing your files.",
-      );
+    } catch {
+      setError(conversionErrorMessage);
     } finally {
       setLoading(false);
     }

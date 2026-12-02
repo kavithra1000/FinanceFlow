@@ -1,70 +1,53 @@
-// src/services/batch-processor.ts
-import { extractTextFromBuffer } from '@/utils/pdf-tools';
-import { cleanExtractedText } from '@/utils/clean-text';
-import { getStructuredData } from './ai-service';
-import type { TransactionRow } from '@/types/transaction';
+import { extractTextFromBuffer } from "@/utils/pdf-tools";
+import { cleanExtractedText } from "@/utils/clean-text";
+import { getStructuredData } from "./ai-service";
+import { conversionFileMessages, type ConversionFileFailure } from "@/types/conversion";
+import type { TransactionRow } from "@/types/transaction";
 
-export async function processFilesBatch(files: File[]): Promise<{ success: TransactionRow[]; failed: { fileName: string; error: string }[] }> {
-  const tasks = files.map(async (file) => {
-    try {
-      console.log(`Processing ${file.name}`);
+export async function processFilesBatch(
+  files: File[],
+): Promise<{ success: TransactionRow[]; failed: ConversionFileFailure[] }> {
+  const results = await Promise.all(
+    files.map(async (file, index) => {
+      let code: ConversionFileFailure["code"] = "PDF_READ_FAILED";
+      try {
+        const buffer = Buffer.from(await file.arrayBuffer());
+        const rawText = await extractTextFromBuffer(buffer);
 
-      const buffer = Buffer.from(await file.arrayBuffer());
-      const rawText = await extractTextFromBuffer(buffer);
+        code = "EXTRACTION_FAILED";
+        const cleanedText = cleanExtractedText(rawText);
+        const transactions = await getStructuredData(cleanedText, buffer);
+        const rows = transactions
+          .filter(
+            (tx) =>
+              tx.date &&
+              tx.description &&
+              (typeof tx.debit === "number" || typeof tx.credit === "number"),
+          )
+          .map((tx) => ({
+            date: tx.date.trim(),
+            description: tx.description.trim(),
+            debit: tx.debit ?? undefined,
+            credit: tx.credit ?? undefined,
+            balance: tx.balance ?? undefined,
+          }));
 
-      const cleanedText = cleanExtractedText(rawText);
-      const transactions = await getStructuredData(cleanedText, buffer);
-
-      // Validate and filter out any invalid transactions
-      const valid = transactions
-        .filter(tx => tx.date && tx.description && (typeof tx.debit === 'number' || typeof tx.credit === 'number'))
-        .map(tx => ({
-          date: tx.date.trim(),
-          description: tx.description.trim(),
-          debit: tx.debit ?? undefined,
-          credit: tx.credit ?? undefined,
-          balance: tx.balance ?? undefined,
-        }));
-
-      if (valid.length > 0) {
-        return { type: 'success' as const, data: valid };
-      } else {
-        return {
-          type: 'failed' as const,
-          fileName: file.name,
-          error: 'No valid transactions found in the file.',
-        };
+        if (rows.length > 0) return { rows };
+        code = "NO_TRANSACTIONS";
+      } catch {
+        // Return only the code for the stage that failed.
       }
-    } catch (error) {
-      console.error(`Failed ${file.name}`, error);
-      return {
-        type: 'failed' as const,
-        fileName: file.name,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      };
-    }
-  });
 
-  const results = await Promise.all(tasks);
+      return { failure: { fileNumber: index + 1, code, error: conversionFileMessages[code] } };
+    }),
+  );
 
-  const allTransactions: TransactionRow[] = [];
-  const failedFiles: { fileName: string; error: string }[] = [];
-
-  for (const res of results) {
-    if (res.type === 'success') {
-      allTransactions.push(...res.data);
-    } else {
-      failedFiles.push({
-        fileName: res.fileName,
-        error: res.error,
-      });
-    }
+  const success: TransactionRow[] = [];
+  const failed: ConversionFileFailure[] = [];
+  for (const result of results) {
+    if (result.failure) failed.push(result.failure);
+    else success.push(...result.rows);
   }
 
-  // Return both successful transactions and failed files with reasons
-  return {
-    success: allTransactions,
-    failed: failedFiles,
-  };
+  return { success, failed };
 }
-

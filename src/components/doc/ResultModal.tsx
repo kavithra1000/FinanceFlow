@@ -87,11 +87,14 @@ const ResultModal = () => {
                 </p>
                 <p className="text-3xl font-bold text-destructive mt-1">{summary.failedCount}</p>
                 <div className="mt-2 space-y-1">
-                  {summary.failedFiles.map((f, i) => (
-                    <p key={i} className="text-[10px] text-destructive truncate" title={f.error}>
-                      • {f.fileName}: {f.error}
+                  {summary.failedFiles.map(({ fileNumber, error }) => (
+                    <p key={fileNumber} className="text-[10px] text-destructive">
+                      File {fileNumber}: {error}
                     </p>
                   ))}
+                  <p className="text-[10px] text-muted-foreground break-all">
+                    Reference: {summary.requestId}
+                  </p>
                 </div>
               </div>
             ) : (
