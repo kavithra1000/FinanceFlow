@@ -16,8 +16,10 @@ no live Gemini credentials.
 ## Checks
 
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
-CI runs these checks, an npm dependency audit that reports all severities and
-fails on critical findings, and a redacted Git history secret scan.
+CI runs these checks and a redacted Git history secret scan. npm audit reports
+all severities and fails on high or critical production findings and on critical
+findings across the full dependency graph. See the
+[dependency triage](docs/audit/DEPENDENCIES.md) for the policy and findings.
 Husky checks staged files before a commit. Use `npm run format -- <path>`
 or `npm run format:check -- <path>` for specific files.
 
