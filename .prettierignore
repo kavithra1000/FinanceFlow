@@ -1,0 +1,7 @@
+.next/
+out/
+build/
+coverage/
+src/generated/
+package-lock.json
+next-env.d.ts

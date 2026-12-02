@@ -18,6 +18,8 @@ no live Gemini credentials.
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
 CI runs these checks, an npm dependency audit that reports all severities and
 fails on critical findings, and a redacted Git history secret scan.
+Husky checks staged files before a commit. Use `npm run format -- <path>`
+or `npm run format:check -- <path>` for specific files.
 
 Legacy Lemon Squeezy checkout and its webhook are disabled by default. Keep
 `ENABLE_LEMON_SQUEEZY=false` during foundation work.
