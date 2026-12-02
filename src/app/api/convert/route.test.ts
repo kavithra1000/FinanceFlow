@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_PDF_UPLOAD_REQUEST_BYTES, PDF_UPLOAD_LIMITS } from "@/lib/pdf-upload-limits";
 import { POST } from "./route";
 
 const { auth, getDocumentProxy, extractText, destroy } = vi.hoisted(() => ({
@@ -26,11 +27,16 @@ const privateDetails = [
   "fixture-private-provider-payload",
 ];
 
-function upload(...files: number[]) {
+function pdf(id = 1, size = 9, type = "application/pdf") {
+  const bytes = new Uint8Array(size);
+  bytes.set(new TextEncoder().encode("%PDF-1.7"));
+  bytes[8] = id;
+  return new File([bytes], privateDetails[0], { type });
+}
+
+function upload(...files: (File | string)[]) {
   const body = new FormData();
-  for (const id of files) {
-    body.append("files", new File([new Uint8Array([id])], privateDetails[0]));
-  }
+  for (const file of files) body.append("files", file);
   return new NextRequest("http://localhost/api/convert", {
     method: "POST",
     headers: { "x-request-id": privateDetails[2] },
@@ -55,11 +61,11 @@ function expectNoPrivateDetails(responseBody: unknown, logs: ReturnType<typeof c
   expect(privateDetails.some((value) => output.includes(value))).toBe(false);
 }
 
-describe("conversion error privacy", () => {
+describe("conversion uploads", () => {
   beforeEach(() => {
     auth.mockResolvedValue({ userId: "fixture-user" });
     getDocumentProxy.mockReset().mockImplementation(async (data: Uint8Array) => {
-      if (data[0] === 0) throw new Error(privateDetails.join(" "));
+      if (data[8] === 0) throw new Error(privateDetails.join(" "));
       return { destroy };
     });
     extractText.mockReset().mockResolvedValue({ text: [privateDetails[1]] });
@@ -75,7 +81,7 @@ describe("conversion error privacy", () => {
       Object.assign(new Error(privateDetails.join(" ")), { status: 503, body: privateDetails }),
     );
 
-    const response = await POST(upload(1));
+    const response = await POST(upload(pdf()));
     const body = await response.json();
     const requestId = response.headers.get("x-request-id");
 
@@ -105,18 +111,22 @@ describe("conversion error privacy", () => {
 
   it("preserves successful results and identifies an unreadable PDF by upload order", async () => {
     const logs = captureLogs();
-    const row = { date: "2026-01-15", description: "Synthetic transfer", debit: 0, credit: 25 };
+    const rows = [
+      { date: "2026-01-15", description: "Synthetic transfer", debit: 0, credit: 25 },
+      { date: "2026-01-16", description: "Synthetic purchase", debit: 10, credit: 0 },
+    ];
     const { generateContent } = new GoogleGenAI({}).models;
     vi.mocked(generateContent).mockResolvedValue({
-      text: JSON.stringify({ transactions: [row] }),
+      text: JSON.stringify({ transactions: rows }),
     } as Awaited<ReturnType<typeof generateContent>>);
 
-    const response = await POST(upload(1, 0));
+    const response = await POST(upload(pdf(1, 9, "application/octet-stream"), pdf(0)));
     const body = await response.json();
     const requestId = response.headers.get("x-request-id");
 
     expect(response.status).toBe(200);
-    expect(body.transactions).toEqual([row]);
+    expect(body.transactions).toEqual(rows);
+    expect(body.summary.successCount).toBe(1);
     expect(body.summary.failedFiles).toEqual([
       {
         fileNumber: 2,
@@ -137,7 +147,7 @@ describe("conversion error privacy", () => {
     const logs = captureLogs();
     auth.mockRejectedValueOnce(new Error(privateDetails.join(" ")));
 
-    const response = await POST(upload(1));
+    const response = await POST(upload(pdf()));
     const body = await response.json();
     const requestId = response.headers.get("x-request-id");
 
@@ -153,4 +163,113 @@ describe("conversion error privacy", () => {
       ["conversion.request_failed", { requestId, code: "CONVERSION_FAILED" }],
     ]);
   });
+
+  const rejectedUploads = [
+    { name: "no files", files: () => [], status: 400, code: "NO_FILES" },
+    {
+      name: "too many files",
+      files: () => Array.from({ length: PDF_UPLOAD_LIMITS.files + 1 }, () => pdf()),
+      status: 400,
+      code: "TOO_MANY_FILES",
+    },
+    {
+      name: "a text form field",
+      files: () => [privateDetails[1]],
+      status: 400,
+      code: "INVALID_UPLOAD",
+    },
+    {
+      name: "an empty file",
+      files: () => [new File([], privateDetails[0], { type: "application/pdf" })],
+      status: 415,
+      code: "INVALID_PDF",
+    },
+    {
+      name: "a non-PDF MIME type",
+      files: () => [pdf(1, 9, "text/plain")],
+      status: 415,
+      code: "INVALID_PDF",
+    },
+    {
+      name: "a spoofed PDF after a valid PDF",
+      files: () => [
+        pdf(),
+        new File([privateDetails[1]], privateDetails[0], { type: "application/pdf" }),
+      ],
+      status: 415,
+      code: "INVALID_PDF",
+    },
+    {
+      name: "a file exceeding its size limit",
+      files: () => [pdf(1, PDF_UPLOAD_LIMITS.fileBytes + 1)],
+      status: 413,
+      code: "PDF_TOO_LARGE",
+    },
+    {
+      name: "files exceeding their combined limit",
+      files: () => [
+        pdf(1, PDF_UPLOAD_LIMITS.fileBytes),
+        pdf(1, PDF_UPLOAD_LIMITS.totalBytes - PDF_UPLOAD_LIMITS.fileBytes + 1),
+      ],
+      status: 413,
+      code: "UPLOAD_TOO_LARGE",
+    },
+  ];
+
+  it.each(rejectedUploads)(
+    "rejects $name before parsing or using Gemini",
+    async ({ files, status, code }) => {
+      const logs = captureLogs();
+      const response = await POST(upload(...files()));
+      const body = await response.json();
+
+      expect(response.status).toBe(status);
+      expect(body.code).toBe(code);
+      expectNoPrivateDetails(body, logs);
+      expect(getDocumentProxy).not.toHaveBeenCalled();
+      expect(new GoogleGenAI({}).models.generateContent).not.toHaveBeenCalled();
+    },
+  );
+
+  it("accepts a batch at the per-file and combined limits", async () => {
+    const { generateContent } = new GoogleGenAI({}).models;
+    vi.mocked(generateContent).mockResolvedValue({
+      text: JSON.stringify({ transactions: [] }),
+    } as Awaited<ReturnType<typeof generateContent>>);
+
+    const response = await POST(
+      upload(
+        pdf(1, PDF_UPLOAD_LIMITS.fileBytes),
+        pdf(1, PDF_UPLOAD_LIMITS.totalBytes - PDF_UPLOAD_LIMITS.fileBytes),
+      ),
+    );
+
+    expect(response.status).toBe(200);
+    expect(generateContent).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    { declaredSize: String(MAX_PDF_UPLOAD_REQUEST_BYTES + 1), pulls: 0 },
+    { declaredSize: "100", pulls: 2 },
+    { declaredSize: null, pulls: 2 },
+  ])(
+    "bounds the request stream when content-length is $declaredSize",
+    async ({ declaredSize, pulls }) => {
+      const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => {
+        controller.enqueue(new Uint8Array(Math.ceil(MAX_PDF_UPLOAD_REQUEST_BYTES / 2) + 1));
+      });
+      const body = new ReadableStream({ pull }, { highWaterMark: 0 });
+      const headers = new Headers({ "content-type": "multipart/form-data; boundary=fixture" });
+      if (declaredSize) headers.set("content-length", declaredSize);
+      const options = { method: "POST", headers, body, duplex: "half" as const };
+
+      const response = await POST(new NextRequest("http://localhost/api/convert", options));
+
+      expect(response.status).toBe(413);
+      expect((await response.json()).code).toBe("UPLOAD_TOO_LARGE");
+      expect(pull).toHaveBeenCalledTimes(pulls);
+      expect(getDocumentProxy).not.toHaveBeenCalled();
+      expect(new GoogleGenAI({}).models.generateContent).not.toHaveBeenCalled();
+    },
+  );
 });

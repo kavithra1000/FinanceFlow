@@ -5,6 +5,8 @@ import { processFilesBatch } from "@/services/batch-processor";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import type { ConversionSummary } from "@/types/conversion";
+import { pdfUploadFailure } from "@/lib/pdf-upload-limits";
+import { readPdfUpload } from "./read-pdf-upload";
 
 export async function POST(req: NextRequest) {
   const requestId = randomUUID();
@@ -18,16 +20,16 @@ export async function POST(req: NextRequest) {
       return failure(401, "AUTH_REQUIRED", "Sign in to convert statements.");
     }
 
+    const upload = await readPdfUpload(req);
+    if (upload.code) {
+      const { status, code, message } = pdfUploadFailure(upload.code);
+      return failure(status, code, message);
+    }
+    const { files } = upload;
+
     const client = await clerkClient();
     const user = await client.users.getUser(userId);
     const isPro = user.publicMetadata?.isPro === true;
-
-    const formData = await req.formData();
-    const files = formData.getAll("files") as File[];
-
-    if (files.length > 10) {
-      return failure(400, "TOO_MANY_FILES", "Maximum 10 files allowed");
-    }
 
     // Rate Limiting Logic for Free Users
     if (!isPro) {
@@ -42,7 +44,9 @@ export async function POST(req: NextRequest) {
         return failure(
           403,
           "FREE_LIMIT_EXCEEDED",
-          `Free tier limit exceeded. You can only process ${remaining > 0 ? remaining : 0} more file(s). Upgrade to Pro for unlimited access.`,
+          remaining > 0
+            ? `Your free allowance has room for ${remaining} more ${remaining === 1 ? "PDF" : "PDFs"}. Remove files and try again.`
+            : "You've used all your free conversions.",
         );
       }
     }
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
     // Return the JSON response for UI preview
     const summary: ConversionSummary = {
       requestId,
-      successCount: success.length,
+      successCount: files.length - failed.length,
       failedCount: failed.length,
       failedFiles: failed,
     };

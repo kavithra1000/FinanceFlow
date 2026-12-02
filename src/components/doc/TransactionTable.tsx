@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useResultStore, type TransactionRow } from "@/stores/useResultStore";
-import { FiTrash2 } from "react-icons/fi";
+import { Trash2 } from "lucide-react";
 
 const TransactionTable: React.FC = () => {
   const transactions = useResultStore((state) => state.transactions);
@@ -26,24 +26,29 @@ const TransactionTable: React.FC = () => {
   if (transactions.length === 0) return null;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-card shadow-sm max-h-[50vh] scrollbar-thin scrollbar-thumb-gray-300">
-      <table className="w-full text-left border-collapse">
+    <div
+      role="region"
+      aria-label="Editable transactions"
+      tabIndex={0}
+      className="max-h-[50vh] overflow-auto rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-ring"
+    >
+      <table className="w-full min-w-[540px] border-collapse text-left">
         <thead className="sticky top-0 bg-muted z-10">
           <tr className="border-b border-border">
-            <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <th scope="col" className="w-32 px-4 py-3 text-xs font-semibold text-muted-foreground">
               Date
             </th>
-            <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <th scope="col" className="px-4 py-3 text-xs font-semibold text-muted-foreground">
               Description
             </th>
-            <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <th scope="col" className="w-24 px-4 py-3 text-xs font-semibold text-muted-foreground">
               Debit
             </th>
-            <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            <th scope="col" className="w-24 px-4 py-3 text-xs font-semibold text-muted-foreground">
               Credit
             </th>
-            <th className="px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">
-              Actions
+            <th scope="col" className="w-16 px-4 py-3">
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -53,6 +58,7 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="text"
+                  aria-label={`Date for row ${index + 1}`}
                   value={tx.date}
                   onChange={(e) => handleInputChange(index, "date", e.target.value)}
                   className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none"
@@ -61,6 +67,7 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="text"
+                  aria-label={`Description for row ${index + 1}`}
                   value={tx.description}
                   onChange={(e) => handleInputChange(index, "description", e.target.value)}
                   className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none"
@@ -69,6 +76,7 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="number"
+                  aria-label={`Debit for row ${index + 1}`}
                   value={tx.debit === 0 ? "" : tx.debit}
                   placeholder="0"
                   step="0.01"
@@ -86,6 +94,7 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="number"
+                  aria-label={`Credit for row ${index + 1}`}
                   value={tx.credit === 0 ? "" : tx.credit}
                   placeholder="0"
                   step="0.01"
@@ -102,11 +111,12 @@ const TransactionTable: React.FC = () => {
               </td>
               <td className="px-4 py-2 text-center">
                 <button
+                  type="button"
                   onClick={() => handleRemoveRow(index)}
-                  className="p-2 text-destructive hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all"
-                  title="Remove row"
+                  className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-2 focus-visible:outline-ring"
+                  aria-label={`Remove row ${index + 1}`}
                 >
-                  <FiTrash2 size={16} />
+                  <Trash2 aria-hidden="true" size={16} />
                 </button>
               </td>
             </tr>

@@ -1,38 +1,39 @@
-"use client";
+import { FileText, X } from "lucide-react";
+import { formatUploadSize } from "@/lib/pdf-upload-limits";
 
-import React from "react";
-import { FaFilePdf } from "react-icons/fa";
-import { IoCloseSharp } from "react-icons/io5";
-
-interface FileItemProps {
+export default function FileItem({
+  file,
+  fileNumber,
+  onRemove,
+  disabled,
+}: {
   file: File;
+  fileNumber: number;
   onRemove: () => void;
-}
-
-const FileItem: React.FC<FileItemProps> = ({ file, onRemove }) => (
-  <div className="group w-full flex items-center justify-between gap-4 p-2 rounded-2xl bg-card/80 backdrop-blur-sm border border-border shadow-sm hover:shadow-md hover:border-border hover:bg-card transition-all duration-300 animate-in slide-in-from-right-4">
-    <div className="flex items-center gap-4 min-w-0 flex-1">
-      <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-destructive/10 text-destructive group-hover:scale-110 transition-transform duration-300">
-        <FaFilePdf size={20} />
+  disabled: boolean;
+}) {
+  return (
+    <li className="flex items-center gap-3 rounded-xl border border-border bg-card p-2.5">
+      <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+        <FileText aria-hidden="true" strokeWidth={1.7} className="size-4" />
       </div>
-      <div className="flex flex-col min-w-0">
-        <span className="truncate font-bold text-foreground group-hover:text-accent-foreground transition-colors">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium text-foreground" title={file.name}>
           {file.name}
-        </span>
-        <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-          {(file.size / 1024).toFixed(1)} KB
-        </span>
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          File {fileNumber} · {formatUploadSize(file.size)}
+        </p>
       </div>
-    </div>
-
-    <button
-      onClick={onRemove}
-      className="shrink-0 w-8 h-8 flex items-center justify-center bg-muted text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-lg transition-all cursor-pointer opacity-0 group-hover:opacity-100"
-      title="Remove from queue"
-    >
-      <IoCloseSharp size={18} />
-    </button>
-  </div>
-);
-
-export default FileItem;
+      <button
+        type="button"
+        onClick={onRemove}
+        disabled={disabled}
+        className="grid size-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-50"
+        aria-label={`Remove file ${fileNumber}`}
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+    </li>
+  );
+}

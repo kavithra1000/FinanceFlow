@@ -1,138 +1,43 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
+
 import Link from "next/link";
 import { ClerkLoaded, SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
-import { Button } from "../ui/button";
-import { Menu, X } from "lucide-react";
+import { FileSpreadsheet } from "lucide-react";
 import { ThemeSelect } from "@/components/theme-provider";
+import { Button } from "@/components/ui/button";
 
-const Header = () => {
-  const [open, setOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
-    };
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    };
-    if (open) document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [open]);
-
+export default function Header() {
   return (
-    <>
-      <header className="fixed top-0 left-0 w-full z-50 bg-card backdrop-blur-md border-b border-border shadow-sm">
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 md:px-8 md:py-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <Image alt="logo" src="/logo.png" width={28} height={28} />
-            <span className="text-lg font-extrabold text-foreground sm:text-xl">FinzFlow</span>
-          </Link>
-
-          {/* Desktop Nav */}
-          <nav className="hidden items-center gap-6 md:flex">
-            <ThemeSelect />
-            <ClerkLoaded>
-              <SignedOut>
-                <SignInButton>
-                  <Button variant="outline" size="sm">
-                    Sign In
-                  </Button>
-                </SignInButton>
-              </SignedOut>
-              <SignedIn>
-                <div className="flex items-center gap-5">
-                  <Button variant="outline" size="sm">
-                    Subscribe ✨
-                  </Button>
-                  <UserButton
-                    appearance={{
-                      elements: {
-                        userButtonBox: "focus:outline-none",
-                      },
-                    }}
-                  />
-                </div>
-              </SignedIn>
-            </ClerkLoaded>
-          </nav>
-
-          {/* Mobile: Hamburger only */}
-          <div className="relative flex items-center gap-2 md:hidden" ref={menuRef}>
-            <ThemeSelect />
-            <button
-              onClick={() => setOpen(!open)}
-              className="rounded-full p-1.5 hover:bg-muted transition-colors duration-200"
-              aria-label="Toggle Menu"
-            >
-              {open ? <X size={22} /> : <Menu size={22} />}
-            </button>
-
-            {/* Floating Dropdown — detached below hamburger */}
-            <div
-              className="shadow-xl"
-              style={{
-                position: "absolute",
-                top: "calc(100% + 12px)",
-                right: 0,
-                width: "220px",
-                backgroundColor: "var(--popover)",
-                backdropFilter: "blur(16px)",
-                borderRadius: "16px",
-                border: "1px solid var(--border)",
-                opacity: open ? 1 : 0,
-                transform: open ? "translateY(0) scale(1)" : "translateY(-8px) scale(0.97)",
-                pointerEvents: open ? "auto" : "none",
-                transition:
-                  "opacity 0.25s cubic-bezier(0.4,0,0.2,1), transform 0.25s cubic-bezier(0.4,0,0.2,1)",
-                transformOrigin: "top right",
-              }}
-            >
-              <div className="flex flex-col gap-2 p-4">
-                <ClerkLoaded>
-                  <SignedOut>
-                    <SignInButton>
-                      <Button variant="outline" className="w-full" size="sm">
-                        Sign In
-                      </Button>
-                    </SignInButton>
-                  </SignedOut>
-                  <SignedIn>
-                    <Button variant="outline" className="w-full" size="sm">
-                      Subscribe ✨
-                    </Button>
-                    <div className="flex justify-center pt-2">
-                      <UserButton
-                        appearance={{
-                          elements: {
-                            userButtonBox: "focus:outline-none",
-                          },
-                        }}
-                      />
-                    </div>
-                  </SignedIn>
-                </ClerkLoaded>
-              </div>
-            </div>
-          </div>
+    <header className="border-b border-border bg-card">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-5 sm:px-8 xl:px-0">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-md text-lg font-semibold tracking-tight text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center rounded-[9px] bg-primary text-primary-foreground"
+          >
+            <FileSpreadsheet strokeWidth={1.65} className="size-4" />
+          </span>
+          FinzFlow
+        </Link>
+        <div className="flex items-center gap-3 sm:gap-5">
+          <ThemeSelect />
+          <ClerkLoaded>
+            <SignedIn>
+              <UserButton />
+            </SignedIn>
+            <SignedOut>
+              <SignInButton>
+                <Button type="button" variant="outline" size="sm">
+                  Sign in
+                </Button>
+              </SignInButton>
+            </SignedOut>
+          </ClerkLoaded>
         </div>
-      </header>
-
-      {/* Spacer */}
-      <div className="h-14 md:h-15" />
-    </>
+      </div>
+    </header>
   );
-};
-
-export default Header;
+}

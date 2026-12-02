@@ -1,19 +1,28 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { Download, LoaderCircle, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useResultStore } from "@/stores/useResultStore";
-import { RiDownload2Line } from "react-icons/ri";
-import { IoClose } from "react-icons/io5";
 import TransactionTable from "./TransactionTable";
-import { useState } from "react";
 
-const ResultModal = () => {
+const formats = ["xlsx", "csv", "json"] as const;
+
+export default function ResultModal() {
   const { transactions, summary, isExporting, setIsExporting, clearResult } = useResultStore();
   const [error, setError] = useState("");
-  const [exportFormat, setExportFormat] = useState("xlsx");
+  const [exportFormat, setExportFormat] = useState<(typeof formats)[number]>("xlsx");
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const isResultReady = Boolean(summary);
+  const formatLabel = exportFormat.toUpperCase();
 
-  const handleExport = async () => {
-    if (transactions.length === 0) return;
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (isResultReady && dialog && !dialog.open) dialog.showModal();
+  }, [isResultReady]);
 
+  async function handleExport() {
+    if (!transactions.length || useResultStore.getState().isExporting) return;
     setIsExporting(true);
     setError("");
 
@@ -23,159 +32,142 @@ const ResultModal = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ transactions, format: exportFormat }),
       });
+      if (!response.ok) throw new Error();
 
-      if (!response.ok) throw new Error("Failed to generate Excel file");
-
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `statements.${exportFormat}`;
-      a.click();
-
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `statements.${exportFormat}`;
+      link.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Export failed");
+    } catch {
+      setError("We couldn't download your file. Please try again.");
     } finally {
       setIsExporting(false);
     }
-  };
+  }
 
-  const handleClose = () => {
-    clearResult();
-  };
-
-  if (transactions.length === 0 && !summary?.failedCount) return null;
+  if (!summary) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-foreground/50 dark:bg-background/80 backdrop-blur-md flex items-center justify-center p-4 lg:p-10 animate-in fade-in duration-300">
-      <div className="bg-card rounded-3xl w-full max-w-6xl flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 max-h-[90vh]">
-        {/* Header */}
-        <div className="px-8 py-6 border-b border-border flex items-center justify-between bg-card sticky top-0 z-20">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="review-title"
+      aria-describedby="review-description"
+      onCancel={(event) => {
+        if (isExporting) event.preventDefault();
+      }}
+      onClose={() => {
+        setError("");
+        clearResult();
+      }}
+      className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-5xl overflow-hidden rounded-[22px] border border-border bg-card text-card-foreground shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm sm:w-[calc(100%-3rem)]"
+    >
+      <div className="flex max-h-[90dvh] flex-col">
+        <header className="flex items-start justify-between gap-3 border-b border-border px-5 py-4 sm:px-7 sm:py-5">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Preview & Export</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Verify extracted data before downloading your {exportFormat.toUpperCase()} file.
+            <h2 id="review-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
+              Review extracted transactions
+            </h2>
+            <p id="review-description" className="mt-1 text-sm text-muted-foreground">
+              Check and edit the rows before you download.
             </p>
           </div>
-          <button
+          <Button
             type="button"
-            onClick={handleClose}
-            className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-muted-foreground transition-colors"
+            variant="ghost"
+            size="icon"
+            aria-label="Close preview"
+            disabled={isExporting}
+            onClick={() => dialogRef.current?.close()}
           >
-            <IoClose size={24} />
-          </button>
-        </div>
+            <X aria-hidden="true" />
+          </Button>
+        </header>
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-8">
-          {/* Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-accent rounded-2xl p-5 border border-border">
-              <p className="text-sm font-medium text-primary uppercase tracking-wider">Success</p>
-              <p className="text-3xl font-bold text-accent-foreground mt-1">
-                {summary?.successCount || 0}
-              </p>
-              <p className="text-xs text-muted-foreground mt-1">Files processed successfully</p>
-            </div>
-
-            {summary?.failedCount && summary.failedCount > 0 ? (
-              <div className="bg-destructive/10 rounded-2xl p-5 border border-destructive/25">
-                <p className="text-sm font-medium text-destructive uppercase tracking-wider">
-                  Failed
-                </p>
-                <p className="text-3xl font-bold text-destructive mt-1">{summary.failedCount}</p>
-                <div className="mt-2 space-y-1">
-                  {summary.failedFiles.map(({ fileNumber, error }) => (
-                    <p key={fileNumber} className="text-[10px] text-destructive">
-                      File {fileNumber}: {error}
-                    </p>
-                  ))}
-                  <p className="text-[10px] text-muted-foreground break-all">
-                    Reference: {summary.requestId}
-                  </p>
-                </div>
+        <div className="min-h-0 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+          <dl className="grid grid-cols-3 gap-2 sm:gap-3">
+            {[
+              ["Files converted", summary.successCount],
+              ["Files failed", summary.failedCount],
+              ["Transactions", transactions.length],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="min-w-0 rounded-xl border border-border bg-muted/50 p-2.5 sm:p-4"
+              >
+                <dt className="text-xs leading-tight text-muted-foreground sm:text-sm">{label}</dt>
+                <dd className="mt-1 text-lg font-semibold tabular-nums sm:text-2xl">{value}</dd>
               </div>
-            ) : (
-              <div className="bg-muted rounded-2xl p-5 border border-border opacity-50">
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                  No Failures
-                </p>
-                <p className="text-3xl font-bold text-muted-foreground mt-1">0</p>
-              </div>
-            )}
+            ))}
+          </dl>
 
-            <div className="bg-blue-50 rounded-2xl p-5 border border-blue-100">
-              <p className="text-sm font-medium text-blue-600 uppercase tracking-wider">
-                Total Rows
-              </p>
-              <p className="text-3xl font-bold text-blue-700 mt-1">{transactions.length}</p>
-              <p className="text-xs text-blue-600/80 mt-1">Found in statements</p>
-            </div>
-          </div>
-
-          {/* Table Section */}
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-foreground">Extracted Transactions</h3>
-              <div className="flex items-center gap-2 bg-muted p-1 rounded-lg">
-                {(["xlsx", "csv", "json"] as const).map((format) => (
-                  <button
-                    key={format}
-                    onClick={() => setExportFormat(format)}
-                    className={`px-3 py-1 text-xs font-semibold rounded-md transition-all uppercase
-                      ${
-                        exportFormat === format
-                          ? "bg-card text-primary shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                  >
-                    {format}
-                  </button>
+          {summary.failedCount > 0 && (
+            <div className="mt-4 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive">
+              <ul className="space-y-1">
+                {summary.failedFiles.map(({ fileNumber, error }) => (
+                  <li key={fileNumber}>
+                    File {fileNumber}: {error}
+                  </li>
                 ))}
-              </div>
+              </ul>
+              <p className="mt-2 break-all text-xs text-muted-foreground">
+                Reference: {summary.requestId}
+              </p>
             </div>
+          )}
 
-            <TransactionTable />
+          <div className="mt-5">
+            {transactions.length ? (
+              <TransactionTable />
+            ) : (
+              <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
+                There are no transactions to download.
+              </p>
+            )}
           </div>
-
           {error && (
-            <div className="bg-destructive/10 text-destructive p-4 rounded-xl text-sm border border-destructive/25">
+            <p
+              role="alert"
+              className="mt-4 rounded-xl border border-destructive/25 bg-destructive/10 p-3 text-sm text-destructive"
+            >
               {error}
-            </div>
+            </p>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-8 py-6 border-t border-border bg-muted flex items-center justify-between gap-4">
-          <p className="text-xs text-muted-foreground max-w-xs">
-            Review your data carefully. Changes made here will be reflected in the final{" "}
-            {exportFormat.toUpperCase()} document.
-          </p>
-          <div className="flex gap-4">
-            <button
-              onClick={handleClose}
-              className="px-6 py-2.5 rounded-xl border border-border text-muted-foreground font-medium hover:bg-card transition-colors"
+        <footer className="flex flex-wrap items-end justify-between gap-3 border-t border-border px-5 py-4 sm:px-7 sm:py-5">
+          <label className="grid gap-1 text-xs font-medium text-muted-foreground">
+            Download format
+            <select
+              className="h-10 w-28 rounded-lg border border-input bg-card px-2 text-sm text-card-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              value={exportFormat}
+              disabled={isExporting}
+              onChange={(event) => {
+                const format = formats.find((value) => value === event.currentTarget.value);
+                if (format) setExportFormat(format);
+              }}
             >
-              Discard
-            </button>
-            <button
-              onClick={handleExport}
-              disabled={isExporting || transactions.length === 0}
-              className={`px-8 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold
-                flex items-center gap-2 shadow-lg shadow-foreground/10 transition-all
-                hover:bg-primary/85 active:scale-[0.98]
-                ${isExporting || transactions.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
-            >
-              {isExporting ? "Generating..." : `Download ${exportFormat.toUpperCase()}`}
-              <RiDownload2Line size={20} />
-            </button>
-          </div>
-        </div>
+              <option value="xlsx">Excel</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+            </select>
+          </label>
+          <Button
+            type="button"
+            onClick={handleExport}
+            disabled={isExporting || !transactions.length}
+            className="h-10 rounded-lg bg-[#047857] font-semibold text-white hover:bg-[#056348] dark:bg-emerald-300 dark:text-emerald-950 dark:hover:bg-emerald-200"
+          >
+            {isExporting ? (
+              <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+            ) : (
+              <Download aria-hidden="true" />
+            )}
+            {isExporting ? "Preparing download…" : `Download ${formatLabel}`}
+          </Button>
+        </footer>
       </div>
-    </div>
+    </dialog>
   );
-};
-
-export default ResultModal;
+}

@@ -1,92 +1,89 @@
 "use client";
 
-import React, { useState } from "react";
-import { FaCloudUploadAlt } from "react-icons/fa";
-import { usePdfStore } from "@/stores/usePdfStore";
+import { useId, useRef, useState, type DragEvent } from "react";
+import { ArrowUpFromLine, Files } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { PDF_UPLOAD_LIMITS, formatUploadSize } from "@/lib/pdf-upload-limits";
 
-const UploadCard: React.FC = () => {
-  // -------------------- PDF Store --------------------
-  const selectedFiles = usePdfStore((state) => state.selectedFiles);
-  const loading = usePdfStore((state) => state.loading);
-  const MAX_FILES = usePdfStore((state) => state.MAX_FILES);
-  const handleDropFiles = usePdfStore((state) => state.handleDropFiles);
+export default function UploadCard({
+  onAdd,
+  disabled,
+}: {
+  onAdd: (files: File[]) => void;
+  disabled: boolean;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const helpId = useId();
+  const [dragging, setDragging] = useState(false);
 
-  // -------------------- Local State --------------------
-  const [isDragging, setIsDragging] = useState(false);
+  function handleDrop(event: DragEvent<HTMLElement>) {
+    event.preventDefault();
+    setDragging(false);
+    if (!disabled) onAdd(Array.from(event.dataTransfer.files));
+  }
 
-  // -------------------- Handlers --------------------
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(false);
-    handleDropFiles(Array.from(e.dataTransfer.files));
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setIsDragging(true);
-  };
-
-  const handleDragLeave = () => setIsDragging(false);
-
-  const isMaxReached = selectedFiles.length >= MAX_FILES;
-  const isDisabled = loading || isMaxReached;
-
-  // -------------------- Render --------------------
   return (
-    <div
-      aria-disabled={isDisabled}
-      tabIndex={isDisabled ? -1 : 0}
-      className={`
-        relative flex flex-col items-center justify-center gap-6 
-        p-12 rounded-[2.5rem] border-2 border-dashed
-        bg-card/60 backdrop-blur-xl
-        shadow-md shadow-foreground/10
-        ${selectedFiles.length < 1 ? "min-h-[400px]" : "min-h-[250px]"}
-        ${
-          isDragging
-            ? "border-ring bg-accent/60 scale-[1.01] shadow-foreground/10"
-            : "border-border hover:border-input hover:bg-card/80"
-        }
-        transition-all duration-500 ease-out
-        ${isDisabled ? "opacity-50 cursor-not-allowed pointer-events-none" : "cursor-pointer"}
-      `}
-      onDrop={isDisabled ? undefined : handleDrop}
-      onDragOver={isDisabled ? undefined : handleDragOver}
-      onDragLeave={isDisabled ? undefined : handleDragLeave}
-      onClick={() => {
-        if (isDisabled) return;
-        document.getElementById("fileInput")?.click();
-      }}
+    <section
+      aria-label="Add PDF statements"
+      className="rounded-[22px] border border-border bg-card p-3 shadow-[0_12px_30px_-24px_rgba(20,50,39,0.26)] sm:p-4"
     >
       <div
-        className={`
-        flex items-center justify-center w-20 h-20 rounded-3xl 
-        bg-gradient-to-br from-primary to-primary/80
-        text-primary-foreground shadow-lg shadow-foreground/10
-        transition-transform duration-500
-        ${isDragging ? "scale-110" : "group-hover:scale-105"}
-      `}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!disabled && event.dataTransfer.types.includes("Files")) setDragging(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+        }}
+        onDrop={handleDrop}
+        className={`flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-10 text-center transition-colors sm:min-h-[358px] ${
+          dragging && !disabled
+            ? "border-emerald-600 bg-emerald-100 dark:border-emerald-300 dark:bg-emerald-950"
+            : "border-emerald-200 bg-linear-to-b from-[#f7fcf9] to-[#edf8f2] dark:border-emerald-500/30 dark:from-emerald-950/30 dark:to-emerald-950/55"
+        }`}
       >
-        <FaCloudUploadAlt size={32} />
-      </div>
-
-      <div className="space-y-2 text-center pointer-events-none">
-        <p className="text-xl font-bold text-foreground">
-          {isDragging ? "Drop to Upload" : "Upload Bank Statements"}
+        <div
+          aria-hidden="true"
+          className="relative mb-6 grid size-[70px] place-items-center rounded-[21px] border border-emerald-200 bg-white text-[#047857] shadow-[0_5px_15px_rgba(4,120,87,0.09)] dark:border-emerald-400/25 dark:bg-emerald-950 dark:text-emerald-200"
+        >
+          <Files strokeWidth={1.5} className="size-8" />
+          <div className="absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-lg bg-[#047857] text-white ring-3 ring-[#f3faf6] dark:bg-emerald-300 dark:text-emerald-950 dark:ring-background">
+            <ArrowUpFromLine strokeWidth={2} className="size-3.5" />
+          </div>
+        </div>
+        <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+          {dragging && !disabled ? "Drop PDFs to add them" : "Drag and drop your PDFs"}
+        </h2>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled}
+          onClick={() => input.current?.click()}
+          aria-describedby={helpId}
+          className="mt-5 h-10 rounded-xl border-emerald-200 bg-card px-4 font-semibold text-[#065f46] hover:bg-emerald-50 dark:border-emerald-400/30 dark:text-emerald-200 dark:hover:bg-emerald-950"
+        >
+          <ArrowUpFromLine aria-hidden="true" className="size-4" />
+          Choose PDFs
+        </Button>
+        <p id={helpId} className="mt-4 text-xs leading-relaxed text-muted-foreground">
+          Up to {PDF_UPLOAD_LIMITS.files} files · {formatUploadSize(PDF_UPLOAD_LIMITS.fileBytes)}{" "}
+          each · {formatUploadSize(PDF_UPLOAD_LIMITS.totalBytes)} total
         </p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          Drag & drop your PDFs here or click to{" "}
-          <span className="text-primary font-semibold underline decoration-emerald-200 underline-offset-4">
-            browse files
-          </span>
-        </p>
+        <input
+          ref={input}
+          aria-label="Choose PDF files"
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          disabled={disabled}
+          tabIndex={-1}
+          className="hidden"
+          onChange={(event) => {
+            onAdd(Array.from(event.currentTarget.files ?? []));
+            event.currentTarget.value = "";
+          }}
+        />
       </div>
-
-      <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted/60 border border-border text-[11px] font-medium text-muted-foreground uppercase tracking-widest pointer-events-none">
-        PDF Only • Max {MAX_FILES} Files
-      </div>
-    </div>
+    </section>
   );
-};
-
-export default UploadCard;
+}
