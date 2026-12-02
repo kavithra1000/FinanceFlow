@@ -2,8 +2,14 @@
   "name": "startup",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.22.1"
+  },
   "scripts": {
+    "env:check": "node scripts/check-env.mjs",
+    "predev": "npm run env:check",
     "dev": "next dev",
+    "prebuild": "npm run env:check -- --build",
     "build": "next build",
     "start": "next start",
     "lint": "eslint --max-warnings 0",
@@ -38,11 +44,13 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
+    "@next/env": "16.4.6",
     "@tailwindcss/postcss": "^4",
     "@types/node": "24.19.4",
     "@types/pg": "^8.20.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "17.4.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "jsdom": "29.1.1",

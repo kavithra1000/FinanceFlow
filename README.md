@@ -1,49 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FinzFlow
 
-## Getting Started
+FinzFlow converts bank statement PDFs into editable spreadsheets.
 
-First, run the development server:
+## Local development
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Use the Node version in `.nvmrc` and install dependencies with `npm ci`.
+Copy `.env.example` to `.env.local` and fill in the Clerk development keys,
+PostgreSQL connection URL, and Gemini development key. Keep those values local.
+Use synthetic statements with the free-tier development key.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run `npm run env:check` to check variable names and `npm run dev` to start
+the app at `http://localhost:3000`. The test suite mocks Gemini and requires
+no live Gemini credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`.
+CI runs these checks, an npm dependency audit that reports all severities and
+fails on critical findings, and a redacted Git history secret scan.
 
-## Learn More
+Legacy Lemon Squeezy checkout and its webhook are disabled by default. Keep
+`ENABLE_LEMON_SQUEEZY=false` during foundation work.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Lemon Squeezy Integration
-
-To enable Lemon Squeezy checkout, add the following values to your `.env.local` file:
-
-```env
-LEMON_SQUEEZY_API_KEY=your_lemonsqueezy_api_key
-LEMON_SQUEEZY_MONTHLY_VARIANT_ID=your_monthly_variant_id
-LEMON_SQUEEZY_YEARLY_VARIANT_ID=your_yearly_variant_id
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-Then restart the development server.
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See the [implementation workflow](docs/WORKFLOW.md) for contributing and the
+[audit roadmap](docs/audit/ROADMAP.md) for phase sequencing.

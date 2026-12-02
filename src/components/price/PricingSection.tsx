@@ -4,7 +4,7 @@ import React, { useState } from "react"
 import { FreePlan } from "./FreePlan"
 import { ProPlan } from "./ProPlan"
 
-const PricingSection = () => {
+const PricingSection = ({ checkoutEnabled = false }: { checkoutEnabled?: boolean }) => {
   const [billing, setBilling] = useState<"monthly" | "yearly">("monthly")
 
   return (
@@ -80,7 +80,7 @@ const PricingSection = () => {
       {/* ── Pricing Cards ───────────────────────────────────────────────────── */}
       <div className="w-full max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
         <FreePlan />
-        <ProPlan billing={billing} />
+        <ProPlan billing={billing} checkoutEnabled={checkoutEnabled} />
       </div>
 
     </section>

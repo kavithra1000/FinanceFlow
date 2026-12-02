@@ -2,8 +2,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { clerkClient } from '@clerk/nextjs/server';
+import { legacyBillingEnabled } from '@/lib/legacy-billing';
 
 export async function POST(req: NextRequest) {
+  if (!legacyBillingEnabled) {
+    return NextResponse.json({ error: 'Legacy billing is disabled' }, { status: 503 });
+  }
+
   try {
     // 1. Get raw request body as text for signature verification
     const rawBody = await req.text();

@@ -5,7 +5,13 @@ import { Button } from "../ui/button"
 import { useState } from "react"
 import { useUser } from "@clerk/nextjs"
 
-export const ProPlan = ({ billing }: { billing: "monthly" | "yearly" }) => {
+export const ProPlan = ({
+  billing,
+  checkoutEnabled,
+}: {
+  billing: "monthly" | "yearly"
+  checkoutEnabled: boolean
+}) => {
   const [loading, setLoading] = useState(false)
   const [showInfo, setShowInfo] = useState(false)
   const { user } = useUser()
@@ -15,6 +21,7 @@ export const ProPlan = ({ billing }: { billing: "monthly" | "yearly" }) => {
   const customerPortalUrl = user?.publicMetadata?.customerPortalUrl as string | undefined
 
   const handleUpgrade = async () => {
+    if (!checkoutEnabled) return
     if (!user) return alert("Please log in first")
 
     setLoading(true)
@@ -114,6 +121,7 @@ export const ProPlan = ({ billing }: { billing: "monthly" | "yearly" }) => {
       {/* Upgrade Button */}
       {isPro ? (
         <Button
+          disabled={!checkoutEnabled}
           onClick={() => {
             if (customerPortalUrl) {
               window.open(customerPortalUrl, '_blank')
@@ -128,10 +136,10 @@ export const ProPlan = ({ billing }: { billing: "monthly" | "yearly" }) => {
       ) : (
         <Button
           onClick={handleUpgrade}
-          disabled={loading}
+          disabled={!checkoutEnabled || loading}
           className="mt-8 w-full font-semibold shadow-md bg-white text-emerald-700 hover:bg-emerald-50 cursor-pointer disabled:opacity-50"
         >
-          {loading ? "Redirecting..." : "Upgrade to Pro"}
+          {!checkoutEnabled ? "Checkout unavailable" : loading ? "Redirecting..." : "Upgrade to Pro"}
         </Button>
       )}
     </div>

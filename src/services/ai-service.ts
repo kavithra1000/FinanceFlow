@@ -2,9 +2,7 @@
 import { GoogleGenAI, type Part } from '@google/genai';
 import type { TransactionRow } from '@/types/transaction';
 
-const client = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY!
-});
+let client: GoogleGenAI | undefined;
 
 const transactionSchema = {
   type: 'object',
@@ -33,6 +31,7 @@ export async function getStructuredData(
   retryCount = 0
 ): Promise<TransactionRow[]> {
   try {
+    client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const parts: Part[] = [
       {
         text: `You are a bank statement parser. Extract ALL transactions from the provided content into the requested schema.`

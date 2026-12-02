@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { legacyBillingEnabled } from '@/lib/legacy-billing'
 
 const LEMONSQUEEZY_API_URL = 'https://api.lemonsqueezy.com/v1/checkout_sessions'
 
 export async function POST(req: NextRequest) {
+  if (!legacyBillingEnabled) {
+    return NextResponse.json({ error: 'Checkout is disabled' }, { status: 503 })
+  }
+
   try {
     const { billing, customerEmail, userId } = (await req.json()) as {
       billing: 'monthly' | 'yearly'
