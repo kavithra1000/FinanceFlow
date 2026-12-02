@@ -1,171 +1,201 @@
-'use client'
-import { useState, useEffect, useRef } from 'react'
-import Image from 'next/image'
-import Link from 'next/link'
-import { Button } from '../ui/button'
-import { Menu, X } from 'lucide-react'
+"use client";
+
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useAuth, UserButton } from "@clerk/nextjs";
+import { FileSpreadsheet, Menu, X } from "lucide-react";
+
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "Features", href: "/#features" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "Pricing", href: "/price" },
+  { label: "Contact", href: "/contact" },
+];
+
+const emptySubscribe = () => () => {};
 
 const Header = () => {
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+  const pathname = usePathname();
+  const { isLoaded, isSignedIn } = useAuth();
+  const [open, setOpen] = useState(false);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+    const handleResize = () => {
+      if (window.innerWidth >= 768) setOpen(false);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
-  useEffect(() => {
-    const handleResize = () => { if (window.innerWidth >= 768) setOpen(false) }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
-
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setOpen(false)
+        setOpen(false);
       }
-    }
-    if (open) document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [open])
+    };
+    if (open) document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  const isHome = pathname === "/";
+  const showSignedIn = isMounted && isLoaded && isSignedIn;
 
   return (
     <>
-      <header
-        className={`${scrolled ? 'md:w-[60%] w-[92%] ' : 'w-screen'}`}
-        style={{
-          position: 'fixed',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 50,
-          top: scrolled ? '16px' : '0px',
-          maxWidth: scrolled ? '72rem' : '100%',
-          borderRadius: scrolled ? '9999px' : '0px',
-          backgroundColor: scrolled ? 'rgba(255,255,255,0.80)' : 'rgba(255,255,255,0.95)',
-          backdropFilter: 'blur(14px)',
-          boxShadow: scrolled ? '0 4px 28px rgba(0,0,0,0.10)' : '0 1px 0 rgba(0,0,0,0.07)',
-          transition: [
-            'top 0.5s cubic-bezier(0.4,0,0.2,1)',
-            'width 0.5s cubic-bezier(0.4,0,0.2,1)',
-            'max-width 0.5s cubic-bezier(0.4,0,0.2,1)',
-            'border-radius 0.5s cubic-bezier(0.4,0,0.2,1)',
-            'box-shadow 0.5s cubic-bezier(0.4,0,0.2,1)',
-            'background-color 0.5s cubic-bezier(0.4,0,0.2,1)',
-          ].join(', '),
-        }}
-      >
-        <div className="flex items-center justify-between px-4 py-3 sm:px-6 md:px-8 md:py-4">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 shrink-0">
-            <Image alt="logo" src="/logo.png" width={28} height={28} />
-            <span className="text-lg font-semibold text-slate-900 sm:text-xl">
+      <header className="fixed top-4 sm:top-7 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] max-w-[1040px]">
+        <div className="flex h-[60px] items-center justify-between rounded-full bg-[#111413] px-4 sm:px-5 shadow-[0_4px_14px_rgba(17,20,19,0.06)] border border-white/5">
+          {/* Brand */}
+          <Link href="/" className="group flex items-center gap-2.5 shrink-0">
+            <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#10b981] transition-transform duration-200 group-hover:scale-105">
+              <FileSpreadsheet
+                className="h-[18px] w-[18px] text-white"
+                strokeWidth={2}
+              />
+            </span>
+            <span className="text-[17px] font-bold tracking-tight text-white">
               FinzFlow
             </span>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden items-center gap-6 md:flex">
-
-            <Link
-              href="/"
-              className="text-sm font-medium text-gray-600 hover:text-black transition-colors duration-200"
-            >
-              Home
-            </Link>
-            <Link
-              href="/price"
-              className="text-sm font-medium text-gray-600 hover:text-black transition-colors duration-200"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/contact"
-              className="text-sm font-medium text-gray-600 hover:text-black transition-colors duration-200"
-            >
-              Contact
-            </Link>
-
-            <Link href="/doc">
-              <Button variant="outline" size="sm">
-                Sign Up
-              </Button>
-            </Link>
+          {/* Desktop Nav Links */}
+          <nav className="hidden md:flex items-center gap-7">
+            {navLinks.map((item) => {
+              const active =
+                item.href === "/"
+                  ? pathname === "/"
+                  : !item.href.startsWith("/#") && pathname === item.href;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`text-[14px] font-medium transition-colors duration-200 ${
+                    active
+                      ? "text-[#10b981]"
+                      : "text-white hover:text-[#10b981]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Mobile: Hamburger only */}
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-4 shrink-0">
+            {showSignedIn ? (
+              <>
+                <Link
+                  href="/doc"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4.5 text-[14px] font-medium text-[#111413] hover:bg-[#ecf7f1] active:scale-[0.98] transition-all duration-200"
+                >
+                  Open Converter
+                </Link>
+                <UserButton
+                  appearance={{
+                    elements: {
+                      userButtonBox: "focus:outline-none",
+                    },
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/sign-in"
+                  className="text-[14px] font-medium text-white hover:text-[#10b981] transition-colors"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/doc"
+                  className="inline-flex h-9 items-center justify-center rounded-full bg-white px-4.5 text-[14px] font-medium text-[#111413] hover:bg-[#ecf7f1] active:scale-[0.98] transition-all duration-200"
+                >
+                  Start Free
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Menu Toggle */}
           <div className="relative md:hidden" ref={menuRef}>
             <button
-              onClick={() => setOpen(!open)}
-              className="rounded-full p-1.5 hover:bg-gray-100 transition-colors duration-200"
+              onClick={() => setOpen((prev) => !prev)}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white hover:bg-white/10 transition-colors"
               aria-label="Toggle Menu"
             >
-              {open ? <X size={22} /> : <Menu size={22} />}
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
-            {/* Floating Dropdown — detached below hamburger */}
             <div
-              style={{
-                position: 'absolute',
-                top: 'calc(100% + 12px)',
-                right: 0,
-                width: '220px',
-                backgroundColor: 'rgba(255,255,255,0.97)',
-                backdropFilter: 'blur(16px)',
-                borderRadius: '16px',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)',
-                border: '1px solid rgba(0,0,0,0.07)',
-                opacity: open ? 1 : 0,
-                transform: open ? 'translateY(0) scale(1)' : 'translateY(-8px) scale(0.97)',
-                pointerEvents: open ? 'auto' : 'none',
-                transition: 'opacity 0.25s cubic-bezier(0.4,0,0.2,1), transform 0.25s cubic-bezier(0.4,0,0.2,1)',
-                transformOrigin: 'top right',
-              }}
+              className={`absolute right-0 top-[calc(100%+12px)] w-60 rounded-2xl bg-[#111413] border border-[#29312d] p-4 shadow-2xl transition-all duration-200 origin-top-right ${
+                open
+                  ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+                  : "opacity-0 scale-95 -translate-y-2 pointer-events-none"
+              }`}
             >
-              <div className="flex flex-col gap-2 p-4">
-
-                <Link
-                  href="/"
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-black transition-colors duration-200 px-2 py-1.5 rounded-lg hover:bg-gray-50"
-                >
-                  Home
-                </Link>
-                
-                <Link
-                  href="/price"
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-black transition-colors duration-200 px-2 py-1.5 rounded-lg hover:bg-gray-50"
-                >
-                  Pricing
-                </Link>
-
-                <Link
-                  href="/contact"
-                  onClick={() => setOpen(false)}
-                  className="text-sm font-medium text-gray-700 hover:text-black transition-colors duration-200 px-2 py-1.5 rounded-lg hover:bg-gray-50"
-                >
-                  Contact
-                </Link>
-
-                <div className="h-px bg-gray-100 my-1" />
-
-                <Button variant="outline" className="w-full" size="sm">
-                  Sign Up
-                </Button>
+              <div className="flex flex-col gap-1">
+                {navLinks.map((item) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="rounded-xl px-3 py-2 text-[14px] font-medium text-white hover:bg-[#1c211f] hover:text-[#10b981] transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+              <div className="my-3 h-px bg-[#29312d]" />
+              <div className="flex flex-col gap-2">
+                {showSignedIn ? (
+                  <>
+                    <Link
+                      href="/doc"
+                      onClick={() => setOpen(false)}
+                      className="rounded-full bg-[#10b981] px-4 py-2 text-center text-[14px] font-medium text-[#111413]"
+                    >
+                      Open Converter
+                    </Link>
+                    <div className="flex justify-center pt-1">
+                      <UserButton />
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/sign-in"
+                      onClick={() => setOpen(false)}
+                      className="rounded-full border border-[#2f3834] bg-[#1c211f] px-4 py-2 text-center text-[14px] font-medium text-white hover:bg-[#252c29] transition-colors"
+                    >
+                      Sign In
+                    </Link>
+                    <Link
+                      href="/doc"
+                      onClick={() => setOpen(false)}
+                      className="rounded-full bg-[#10b981] px-4 py-2 text-center text-[14px] font-medium text-[#111413] hover:bg-[#059669] hover:text-white transition-colors"
+                    >
+                      Start Free
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Spacer */}
-      <div className="h-14 md:h-15" />
+      {/* Subpage spacer so floating navbar never overlaps subpage content */}
+      {!isHome && <div className="h-16 sm:h-20" />}
     </>
-  )
-}
+  );
+};
 
-export default Header
+export default Header;

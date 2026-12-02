@@ -1,346 +1,402 @@
-'use client'
+"use client";
 
-import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, FileText, Sparkles, CheckCircle2, ShieldCheck, Zap, ChevronRight, Download } from 'lucide-react'
-import Link from 'next/link'
-import { FiCheckCircle } from 'react-icons/fi'
-import { Button } from '../ui/button'
-import { LuSparkles } from "react-icons/lu";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Download,
+  FileText,
+  Landmark,
+  Lock,
+  ScanText,
+  ShieldCheck,
+  Sparkles,
+  Table,
+  Zap,
+} from "lucide-react";
 
+const sourceRows = [
+  { label: "10/28 STRIPE PAYOUT #4092", amount: "4,850.00" },
+  { label: "10/27 AWS CLOUD *US-E1", amount: "-412.80" },
+  { label: "10/25 GUSTO PAY 88412", amount: "-3,240.00" },
+  { label: "10/24 ACME CORP INV1084", amount: "6,120.00" },
+  { label: "10/22 FIGMA ENT ANNUAL", amount: "-180.00" },
+];
 
-// ─── Animated counter hook ────────────────────────────────────────────────────
-function useCounter(end: number, duration = 1800) {
-    const [count, setCount] = useState(0)
-    useEffect(() => {
-        let start = 0
-        const step = Math.ceil(end / (duration / 16))
-        const timer = setInterval(() => {
-            start += step
-            if (start >= end) { setCount(end); clearInterval(timer) }
-            else setCount(start)
-        }, 16)
-        return () => clearInterval(timer)
-    }, [end, duration])
-    return count
-}
+const excelRows = [
+  {
+    date: "10/28/26",
+    desc: "STRIPE PAYOUT #4092",
+    amount: "+$4,850.00",
+    balance: "$24,895.50",
+    positive: true,
+    highlighted: true,
+  },
+  {
+    date: "10/27/26",
+    desc: "AWS CLOUD SERVICES US-E1",
+    amount: "-$412.80",
+    balance: "$20,045.50",
+    positive: false,
+    highlighted: false,
+  },
+  {
+    date: "10/25/26",
+    desc: "GUSTO PAYROLL 88412-ACH",
+    amount: "-$3,240.00",
+    balance: "$20,458.30",
+    positive: false,
+    highlighted: false,
+  },
+  {
+    date: "10/24/26",
+    desc: "ACME CORP INVOICE #1084",
+    amount: "+$6,120.00",
+    balance: "$23,698.30",
+    positive: true,
+    highlighted: false,
+  },
+  {
+    date: "10/22/26",
+    desc: "FIGMA ENTERPRISE ANNUAL",
+    amount: "-$180.00",
+    balance: "$17,578.30",
+    positive: false,
+    highlighted: false,
+  },
+];
 
-// ─── Mini PDF-row component ───────────────────────────────────────────────────
-const PdfRow = ({ label, amount, date, delay }: { label: string; amount: string; date: string; delay: string }) => (
-    <div
-        className="flex items-center justify-between py-2 px-3 rounded-lg bg-white/60 backdrop-blur-sm border border-slate-100 text-xs"
-        style={{ animationDelay: delay }}
-    >
-        <span className="text-slate-500 w-16 shrink-0">{date}</span>
-        <span className="text-slate-700 font-medium flex-1 mx-2 truncate">{label}</span>
-        <span className="font-semibold text-slate-800 tabular-nums">{amount}</span>
-    </div>
-)
-
-// ─── Excel cell component ─────────────────────────────────────────────────────
-const Cell = ({ v, cls = '' }: { v: string; cls?: string }) => (
-    <td className={`border border-emerald-200 px-2 py-1 text-xs whitespace-nowrap ${cls}`}>{v}</td>
-)
-
-// ─── Floating badge ───────────────────────────────────────────────────────────
-const FloatingBadge = ({
-    icon, text, sub, className
-}: { icon: React.ReactNode; text: string; sub: string; className: string }) => (
-    <div className={`absolute flex items-center gap-2 bg-white/90 backdrop-blur-md border border-slate-200 shadow-xl rounded-2xl px-3 py-2 ${className}`}>
-        <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-50 shrink-0">
-            {icon}
-        </div>
-        <div>
-            <p className="text-xs font-semibold text-slate-800 leading-tight">{text}</p>
-            <p className="text-[10px] text-slate-500 leading-tight">{sub}</p>
-        </div>
-    </div>
-)
-
-// ─── Main Hero ────────────────────────────────────────────────────────────────
 export default function Hero() {
-    const [active, setActive] = useState(false)
-    const [step, setStep] = useState(0) // 0=idle, 1=scanning, 2=done
-    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-    const docs = useCounter(12480)
-    const acc = useCounter(99)
+  const [isScanning, setIsScanning] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    // Auto-run demo once on mount
-    useEffect(() => {
-        timerRef.current = setTimeout(() => runDemo(), 1200)
-        return () => { if (timerRef.current) clearTimeout(timerRef.current) }
-    }, [])
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
-    function runDemo() {
-        setStep(1)
-        timerRef.current = setTimeout(() => setStep(2), 2200)
+  function triggerLiveDemo() {
+    const el = document.getElementById("demo");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setIsScanning(true);
+    timerRef.current = setTimeout(() => {
+      setIsScanning(false);
+    }, 1500);
+  }
 
-    const rows = [
-        { label: 'NETFLIX.COM MONTHLY', amount: '-$15.49', date: 'Jan 03' },
-        { label: 'DIRECT DEPOSIT - ACME INC', amount: '+$3,200.00', date: 'Jan 04' },
-        { label: 'WHOLE FOODS MARKET', amount: '-$67.32', date: 'Jan 05' },
-        { label: 'STRIPE PAYOUT', amount: '+$840.00', date: 'Jan 06' },
-        { label: 'AMZN MKTP US', amount: '-$29.99', date: 'Jan 07' },
-    ]
+  return (
+    <section className="px-2 sm:px-4 bg-white">
+      <div
+        className="relative mx-auto max-w-[1408px] overflow-hidden rounded-b-[24px] sm:rounded-b-[28px] px-4 sm:px-8 lg:px-12 pt-28 sm:pt-32 pb-12 sm:pb-14"
+        style={{
+          background:
+            "linear-gradient(180deg, #ffffff 0%, #ffffff 28%, #effaf4 58%, #cef3e2 85%, #8ce4c0 100%)",
+        }}
+      >
+        {/* Decorative Background Rings */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-[160px] top-[190px] h-[520px] w-[520px] rounded-full border-[42px] border-white/47 animate-float-ambient"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-[152px] top-[210px] h-[500px] w-[500px] rounded-full border-[42px] border-white/47 animate-float-ambient-reverse"
+        />
 
-    return (
-        <section className="relative min-h-screen flex flex-col items-center overflow-hidden">
+        {/* Hero Header */}
+        <div className="relative z-10 mx-auto flex max-w-[780px] flex-col items-center gap-6 pt-3 text-center">
+          {/* Eyebrow Pill */}
+          <div
+            style={{ animationDelay: "40ms" }}
+            className="animate-hero-enter inline-flex h-8 items-center gap-2 rounded-full border border-[#d8eae0] bg-white px-3.5 shadow-[0_2px_8px_rgba(17,20,19,0.03)]"
+          >
+            <span className="relative flex h-[7px] w-[7px]">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10b981] opacity-65" />
+              <span className="relative inline-flex h-[7px] w-[7px] rounded-full bg-[#10b981]" />
+            </span>
+            <span className="text-[11px] font-normal uppercase tracking-[1.1px] text-[#059669]">
+              AI BANK STATEMENT CONVERTER
+            </span>
+          </div>
 
-            {/* ── Grid texture ───────────────────────────────────────────────────── */}
-            <div
-                className="absolute inset-0 -z-10 opacity-[0.35]"
-                style={{
-                    backgroundImage: `
-            linear-gradient(to right, #d1fae5 1px, transparent 1px),
-            linear-gradient(to bottom, #d1fae5 1px, transparent 1px)
-          `,
-                    backgroundSize: '40px 40px',
-                }}
-            />
+          {/* Headline */}
+          <h1
+            style={{ animationDelay: "110ms" }}
+            className="animate-hero-enter text-[36px] sm:text-[46px] lg:text-[54px] font-bold leading-[1.14] lg:leading-[62px] tracking-[-1px] lg:tracking-[-1.4px] text-[#111413]"
+          >
+            Turn messy bank PDFs into clean Excel in seconds
+          </h1>
 
-            {/* ── Hero body ──────────────────────────────────────────────────────── */}
-            <section className="relative text-center px-5 overflow-hidden py-10 mt-12">
-                {/* Background Glow Decorations */}
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-green-200/10 blur-[120px] rounded-full -z-10" />
-                <div className="absolute bottom-[10%] right-[-5%] w-[30%] h-[30%] bg-emerald-100/20 blur-[100px] rounded-full -z-10" />
+          {/* Subheadline */}
+          <p
+            style={{ animationDelay: "180ms" }}
+            className="animate-hero-enter max-w-[640px] text-[15px] sm:text-[17px] leading-[24px] sm:leading-[26px] text-[#525b56]"
+          >
+            Upload digital or scanned statements from 50+ banks. FinzFlow&apos;s
+            multimodal AI extracts, reconciles, and formats every transaction —
+            zero bank logins required.
+          </p>
 
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-xs font-semibold text-emerald-700 mb-10">
-                    <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                    </span>
-                    AI-Powered · Works with scanned PDFs
+          {/* Hero CTAs */}
+          <div
+            style={{ animationDelay: "250ms" }}
+            className="animate-hero-enter flex flex-wrap items-center justify-center gap-3 pt-1"
+          >
+            <Link
+              href="/doc"
+              className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#111413] px-6 text-[15px] font-normal text-white shadow-[0_8px_20px_rgba(17,20,19,0.15)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1c211f] hover:shadow-[0_12px_24px_rgba(17,20,19,0.2)] active:translate-y-0 active:scale-[0.99]"
+            >
+              <span>Convert PDF Free</span>
+              <ArrowRight className="h-4 w-4 text-[#10b981] transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={triggerLiveDemo}
+              className="group inline-flex h-12 items-center gap-2 rounded-full border border-[#d2e4da] bg-white px-[22px] text-[15px] font-medium text-[#111413] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#10b981] hover:bg-[#f8faf9] hover:shadow-[0_8px_20px_rgba(16,185,129,0.12)] active:translate-y-0 active:scale-[0.99] cursor-pointer"
+            >
+              <Sparkles className="h-[15px] w-[15px] text-[#059669] transition-transform duration-300 group-hover:rotate-12" />
+              <span>See Live Demo</span>
+            </button>
+          </div>
+
+          {/* Trust Micro */}
+          <div
+            style={{ animationDelay: "310ms" }}
+            className="animate-hero-enter flex flex-wrap items-center justify-center gap-x-[18px] gap-y-2 pt-0.5 text-[12px] font-medium text-[#525b56]"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="h-[13px] w-[13px] text-[#059669]" />
+              No bank credentials
+            </span>
+            <span className="hidden sm:inline-block h-[3px] w-[3px] rounded-full bg-[#7d8781]" />
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-[13px] w-[13px] text-[#059669]" />
+              Auto-deleted after session
+            </span>
+            <span className="hidden sm:inline-block h-[3px] w-[3px] rounded-full bg-[#7d8781]" />
+            <span className="inline-flex items-center gap-1.5">
+              <Zap className="h-[13px] w-[13px] text-[#059669]" />1 free
+              conversion daily
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Demo Glass Frame */}
+        <div
+          id="demo"
+          style={{ animationDelay: "380ms" }}
+          className="animate-hero-enter relative z-10 mx-auto mt-10 sm:mt-12 max-w-[1120px] rounded-[20px] sm:rounded-[24px] border-[1.5px] border-white/80 bg-white/55 p-3.5 sm:p-6 backdrop-blur-xl shadow-[0_24px_48px_rgba(6,78,59,0.09)]"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-[370px_44px_1fr] items-stretch gap-4 lg:gap-6">
+            {/* Left: Source PDF Card */}
+            <div className="flex flex-col justify-between gap-3.5 rounded-[18px] border border-[#e5eae7] bg-white p-5 shadow-[0_8px_24px_rgba(17,20,19,0.04)] transition-all duration-300 hover:shadow-[0_14px_30px_rgba(17,20,19,0.07)]">
+              {/* PDF Card Header */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#f3f4f6]">
+                    <FileText className="h-[15px] w-[15px] text-[#111413]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-normal leading-[16px] text-[#111413]">
+                      Chase_Oct_2026.pdf
+                    </p>
+                    <p className="truncate text-[11px] font-normal leading-[13px] text-[#7d8781]">
+                      Scanned PDF • 4 pages
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#f6f8f7] px-2 py-1 text-[10px] font-normal leading-[12px] text-[#525b56]">
+                  SOURCE
+                </span>
+              </div>
+
+              {/* PDF Preview Surface */}
+              <div className="relative overflow-hidden rounded-[12px] border border-[#e8ecea] bg-[#f8faf9] p-3.5">
+                {isScanning && (
+                  <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[#10b981]/[0.04]">
+                    <div className="h-0.5 w-full bg-[#10b981] shadow-[0_0_12px_3px_rgba(16,185,129,0.55)] animate-hero-scan" />
+                  </div>
+                )}
+
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-bold leading-[13px] text-[#2a312d]">
+                      CHASE BUSINESS COMPLETE
+                    </p>
+                    <p className="mt-0.5 font-mono text-[10px] leading-[13px] text-[#7d8781]">
+                      ACCT: •••• 4829 &nbsp;|&nbsp; OCT 01 – OCT 31
+                    </p>
+                  </div>
+                  <Landmark className="h-4 w-4 shrink-0 text-[#8b9690]" />
                 </div>
 
-                {/* Heading */}
-                <h1 className="text-5xl sm:text-6xl lg:text-8xl font-bold text-slate-900 leading-[1.05] tracking-tight max-w-5xl" style={{ fontFamily: "'Cal Sans', 'DM Sans', sans-serif" }}>
-                    Bank PDFs →{' '}
-                    <span className="relative inline-block">
-                        <span className="relative z-10 bg-gradient-to-r from-emerald-600 via-green-500 to-teal-500 bg-clip-text text-transparent">
-                            Excel
-                        </span>
-                        <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 200 8" preserveAspectRatio="none">
-                            <path d="M0,6 C50,0 150,0 200,6" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-                        </svg>
-                    </span>
-                    <br />in seconds.
-                </h1>
+                <div className="my-2.5 h-px w-full bg-[#e5eae7]" />
 
-                {/* Subheading */}
-                <p className="mt-4 mx-auto max-w-3xl text-md sm:text-lg text-slate-600">
-                    AI-powered tool that works with both scanned and digital bank statements.
-                    Instantly turn unstructured PDFs into clean, accurate spreadsheets.
-                </p>
-
-                {/* CTA */}
-                <Link href={"/doc"}>
-                    <Button size="lg" className="mt-15 cursor-pointer font-semibold px-6 py-6 mx-auto text-md bg-gradient-to-br from-emerald-600 to-green-600 shadow-xl ">
-                        <Zap className="w-4 h-4" />
-                        Get Started - <span className='text-sm font-normal'>it&apos;s free</span>
-                        <ArrowRight className='size-5' />
-                    </Button>
-                </Link>
-
-
-                {/* Trust indicators */}
-                <div className="mt-8 mb-20 mx-auto flex flex-row font-medium flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-slate-600">
-                    <span className='flex items-center justify-start gap-2 text-sm sm:text-md'>
-                        <FiCheckCircle className="w-5 h-5 text-green-600 font-bold" />
-                        No bank card required
-                    </span>
-                    <span className='flex items-center justify-start gap-2 text-sm sm:text-md'>
-                        <FiCheckCircle className="w-5 h-5 text-green-600" />
-                        Secure file processing
-                    </span>
-                </div>
-            </section>
-
-            {/* ── UI DEMO CARD ───────────────────────────────────────────────────── */}
-            <div className="relative w-full max-w-6xl mx-auto px-4 pb-20">
-
-                {/* Floating badges */}
-                <FloatingBadge
-                    icon={<Zap className="w-4 h-4 text-emerald-600" />}
-                    text="4.2 seconds"
-                    sub="Average parse time"
-                    className="-top-4 -left-2 sm:left-8 z-20 animate-float-slow"
-                />
-                <FloatingBadge
-                    icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-                    text="99.3% accuracy"
-                    sub="Across 50+ bank formats"
-                    className="-top-4 -right-2 sm:right-8 z-20 animate-float-slow-reverse"
-                />
-
-                {/* Main demo card */}
-                <div className="relative rounded-3xl border border-slate-200 bg-white/80 backdrop-blur-xl shadow-2xl shadow-slate-900/10 overflow-hidden">
-
-                    {/* Card header */}
-                    <div className="flex items-center gap-2 px-5 py-3.5 border-b border-slate-100 bg-white/90">
-                        <span className="w-3 h-3 rounded-full bg-red-400" />
-                        <span className="w-3 h-3 rounded-full bg-amber-400" />
-                        <span className="w-3 h-3 rounded-full bg-emerald-400" />
-                        <span className="mx-auto text-xs text-slate-400 font-mono">bankstatement_jan2024.pdf → output.xlsx</span>
+                <div className="flex flex-col gap-[7px] font-mono text-[10px] leading-[13px]">
+                  {sourceRows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex items-center justify-between gap-2"
+                    >
+                      <span className="truncate text-[#5c6560]">
+                        {row.label}
+                      </span>
+                      <span className="shrink-0 tabular-nums text-[#2a312d]">
+                        {row.amount}
+                      </span>
                     </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
-
-                        {/* LEFT: PDF preview */}
-                        <div className="p-5">
-                            <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-md bg-red-100 flex items-center justify-center">
-                                        <FileText className="w-3.5 h-3.5 text-red-500" />
-                                    </div>
-                                    <span className="text-xs font-semibold text-slate-600">Source PDF</span>
-                                </div>
-                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-mono">Jan 2024</span>
-                            </div>
-
-                            {/* Faux PDF header */}
-                            <div className="rounded-xl border border-slate-200 bg-slate-50 overflow-hidden mb-3">
-                                <div className="px-4 py-3 border-b border-slate-200 bg-slate-100/60">
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">Chase Bank</p>
-                                            <p className="text-[9px] text-slate-500">Account ending in ••••4821</p>
-                                        </div>
-                                        <div className="text-right">
-                                            <p className="text-[9px] text-slate-500">Statement Period</p>
-                                            <p className="text-[10px] font-semibold text-slate-700">Jan 1–31, 2024</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="p-3 space-y-1.5">
-                                    {/* Scan-line animation overlay when processing */}
-                                    <div className="relative">
-                                        {step === 1 && (
-                                            <div className="absolute inset-0 z-10 overflow-hidden rounded pointer-events-none">
-                                                <div className="h-0.5 w-full bg-emerald-400/70 shadow-[0_0_12px_3px_rgba(52,211,153,0.5)] animate-scan" />
-                                            </div>
-                                        )}
-                                        {rows.map((r, i) => (
-                                            <PdfRow key={i} {...r} delay={`${i * 80}ms`} />
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button
-                                onClick={runDemo}
-                                disabled={step === 1}
-                                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-green-500 text-white text-xs font-bold shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/40 transition-all active:scale-98 disabled:opacity-60 disabled:cursor-not-allowed"
-                            >
-                                <Sparkles className="w-3.5 h-3.5" />
-                                {step === 0 ? 'Extract to Excel' : step === 1 ? 'Extracting…' : 'Extracted!'}
-                            </button>
-                        </div>
-
-                        {/* RIGHT: Excel output */}
-                        <div className="p-5">
-                            <div className="flex items-center justify-between mb-3">
-                                <div className="flex items-center gap-2">
-                                    <div className="w-6 h-6 rounded-md bg-emerald-100 flex items-center justify-center">
-                                        <Download className="w-3.5 h-3.5 text-emerald-600" />
-                                    </div>
-                                    <span className="text-xs font-semibold text-slate-600">Excel Output</span>
-                                </div>
-                                {step === 2 && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold flex items-center gap-1">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                                        Ready
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Excel table */}
-                            <div className={`rounded-xl border border-emerald-200 bg-emerald-50/40 overflow-hidden transition-all duration-700 ${step === 0 ? 'opacity-30 blur-sm' : step === 1 ? 'opacity-50 blur-[2px]' : 'opacity-100 blur-0'}`}>
-                                {/* Column header row */}
-                                <div className="grid grid-cols-4 bg-emerald-600 text-white text-[9px] font-bold uppercase tracking-widest px-1 py-1.5">
-                                    {['Date', 'Description', 'Amount', 'Balance'].map(h => (
-                                        <span key={h} className="px-1">{h}</span>
-                                    ))}
-                                </div>
-                                <table className="w-full border-collapse text-[10px]">
-                                    <tbody>
-                                        {[
-                                            ['Jan 03', 'NETFLIX.COM', '-$15.49', '$4,218.21'],
-                                            ['Jan 04', 'ACME INC PAYROLL', '+$3,200.00', '$7,418.21'],
-                                            ['Jan 05', 'WHOLE FOODS MKT', '-$67.32', '$7,350.89'],
-                                            ['Jan 06', 'STRIPE PAYOUT', '+$840.00', '$8,190.89'],
-                                            ['Jan 07', 'AMZN MKTP US', '-$29.99', '$8,160.90'],
-                                        ].map(([date, desc, amt, bal], i) => (
-                                            <tr key={i} className={i % 2 === 0 ? 'bg-white/80' : 'bg-emerald-50/60'}>
-                                                <Cell v={date} cls="text-slate-500" />
-                                                <Cell v={desc} cls="text-slate-700" />
-                                                <Cell v={amt} cls={amt.startsWith('+') ? 'text-emerald-700 font-semibold' : 'text-red-600 font-semibold'} />
-                                                <Cell v={bal} cls="text-slate-600" />
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                                <div className="px-3 py-2 bg-emerald-100/60 border-t border-emerald-200 flex items-center justify-between">
-                                    <span className="text-[10px] text-emerald-700 font-semibold">5 of 147 rows shown</span>
-                                    <span className="text-[10px] text-emerald-600">output.xlsx · 22 KB</span>
-                                </div>
-                            </div>
-
-                            {step === 2 && (
-                                <button className="mt-3 w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-emerald-300 text-emerald-700 text-xs font-bold bg-emerald-50 hover:bg-emerald-100 transition-all">
-                                    <Download className="w-3.5 h-3.5" />
-                                    Download output.xlsx
-                                </button>
-                            )}
-                        </div>
-                    </div>
+                  ))}
                 </div>
+              </div>
 
-                {/* ── Stats row ─────────────────────────────────────────────────────── */}
-                <div className="mt-8 grid grid-cols-3 max-w-4xl mx-auto gap-4">
-                    {[
-                        { value: `${docs.toLocaleString()}+`, label: 'Statements processed' },
-                        { value: `${acc}%`, label: 'Extraction accuracy' },
-                        { value: '50+', label: 'Bank formats supported' },
-                    ].map(({ value, label }) => (
-                        <div key={label} className="text-center rounded-2xl border border-slate-200 bg-white/70 backdrop-blur py-4 shadow-sm">
-                            <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums">{value}</p>
-                            <p className="text-xs text-slate-500 font-medium mt-0.5">{label}</p>
-                        </div>
-                    ))}
-                </div>
-
-                {/* ── Supported banks ────────────────────────────────────────────────── */}
-                <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-                    <span className="text-xs text-slate-400 font-medium mr-1">Works with:</span>
-                    {['Chase', 'Bank of America', 'Wells Fargo', 'Citi', 'HSBC', 'Barclays', 'TD Bank', '+ more'].map((b) => (
-                        <span key={b} className="text-xs px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-600 font-medium shadow-sm">
-                            {b}
-                        </span>
-                    ))}
-                </div>
+              {/* OCR Status */}
+              <div className="flex items-center justify-between rounded-[10px] bg-[#ecf7f1] px-3 py-[9px]">
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#064e3b]">
+                  <ScanText
+                    className={`h-[14px] w-[14px] text-[#059669] ${
+                      isScanning ? "animate-pulse" : ""
+                    }`}
+                  />
+                  {isScanning
+                    ? "Scanning & extracting…"
+                    : "AI OCR Parsed • 42 rows"}
+                </span>
+                <span className="font-mono text-[11px] text-[#059669]">
+                  99.3%
+                </span>
+              </div>
             </div>
 
-            {/* Keyframes via style tag */}
-            <style>
-            {`
-                @keyframes float-slow {
-                0%, 100% { transform: translateY(0px); }
-                50% { transform: translateY(-6px); }
-                }
-                @keyframes float-slow-reverse {
-                0%, 100% { transform: translateY(-4px); }
-                50% { transform: translateY(4px); }
-                }
-                @keyframes scan {
-                0% { transform: translateY(0); }
-                100% { transform: translateY(200px); }
-                }
-                .animate-float-slow { animation: float-slow 4s ease-in-out infinite; }
-                .animate-float-slow-reverse { animation: float-slow-reverse 3.5s ease-in-out infinite; }
-                .animate-scan { animation: scan 1.8s ease-in-out infinite; }
-            `}
-            </style>
-        </section>
-    )
+            {/* Center: Conversion Arrow */}
+            <div className="flex items-center justify-center">
+              <button
+                type="button"
+                onClick={triggerLiveDemo}
+                title="Replay extraction demo"
+                aria-label="Replay extraction demo"
+                className={`group flex h-10 w-10 items-center justify-center rounded-full bg-[#111413] shadow-[0_6px_16px_rgba(17,20,19,0.15)] transition-all duration-200 hover:scale-110 hover:bg-[#1c211f] active:scale-95 cursor-pointer ${
+                  isScanning ? "ring-4 ring-[#10b981]/30" : ""
+                }`}
+              >
+                <ArrowRight
+                  className={`h-[18px] w-[18px] text-[#10b981] rotate-90 lg:rotate-0 transition-transform duration-200 ${
+                    isScanning
+                      ? "animate-pulse scale-110"
+                      : "group-hover:translate-x-0.5"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Right: Extracted Excel Card */}
+            <div className="flex flex-col justify-between gap-3.5 rounded-[18px] border border-[#e5eae7] bg-white p-5 shadow-[0_8px_24px_rgba(17,20,19,0.04)] min-w-0 transition-all duration-300 hover:shadow-[0_14px_30px_rgba(17,20,19,0.07)]">
+              {/* Excel Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[#d1fae5]">
+                    <Table className="h-[15px] w-[15px] text-[#059669]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-normal leading-[16px] text-[#111413]">
+                      Clean Transaction Grid
+                    </p>
+                    <p className="truncate text-[11px] font-normal leading-[13px] text-[#7d8781]">
+                      Chase Business • USD • Oct 2026
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="inline-flex items-center gap-[5px] rounded-full bg-[#d1fae5] px-2.5 py-[5px] text-[11px] font-normal leading-[13px] text-[#064e3b]">
+                    <CheckCircle2 className="h-[13px] w-[13px] text-[#059669]" />
+                    Math Reconciled
+                  </span>
+                  <Link
+                    href="/doc"
+                    className="inline-flex items-center gap-[5px] rounded-full bg-[#111413] px-2.5 py-[5px] text-[11px] font-normal leading-[13px] text-white transition-all duration-200 hover:bg-[#1c211f] active:scale-[0.98]"
+                  >
+                    <Download className="h-3 w-3 text-[#10b981]" />
+                    Export .XLSX
+                  </Link>
+                </div>
+              </div>
+
+              {/* Transaction Table */}
+              <div
+                className={`overflow-x-auto rounded-[12px] border border-[#e5eae7] transition-all duration-300 ${
+                  isScanning
+                    ? "opacity-55 scale-[0.995]"
+                    : "opacity-100 scale-100"
+                }`}
+              >
+                <table className="w-full min-w-[460px] border-collapse text-left">
+                  <thead>
+                    <tr className="h-[34px] bg-[#f6f8f7] text-[11px] font-normal text-[#7d8781]">
+                      <th className="px-3.5 font-normal w-[92px]">DATE</th>
+                      <th className="px-3 font-normal">DESCRIPTION</th>
+                      <th className="px-3 font-normal w-[112px]">AMOUNT</th>
+                      <th className="px-3.5 font-normal w-[112px]">BALANCE</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {excelRows.map((row) => (
+                      <tr
+                        key={row.date + row.desc}
+                        className={`h-[38px] border-t border-[#e5eae7] transition-colors duration-200 ${
+                          row.highlighted
+                            ? "bg-[#f4fbf7]"
+                            : "bg-white hover:bg-[#f8fbf9]"
+                        }`}
+                      >
+                        <td className="px-3.5 font-mono text-[11px] text-[#525b56] whitespace-nowrap">
+                          {row.date}
+                        </td>
+                        <td className="px-3 text-[12px] font-medium text-[#111413] whitespace-nowrap">
+                          {row.desc}
+                        </td>
+                        <td
+                          className={`px-3 font-mono text-[12px] tabular-nums whitespace-nowrap ${
+                            row.positive ? "text-[#059669]" : "text-[#111413]"
+                          }`}
+                        >
+                          {row.amount}
+                        </td>
+                        <td className="px-3.5 font-mono text-[12px] tabular-nums text-[#525b56] whitespace-nowrap">
+                          {row.balance}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Excel Footer */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#7d8781]">
+                  <span>Opening: $18,420.00</span>
+                  <span>Closing: $24,895.50</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {[".XLSX", ".CSV (UTF-8)", ".JSON"].map((fmt) => (
+                    <span
+                      key={fmt}
+                      className="rounded-[6px] border border-[#e5eae7] bg-[#f6f8f7] px-2 py-[3px] font-mono text-[10px] font-medium leading-[13px] text-[#525b56] transition-colors duration-200 hover:border-[#10b981] hover:text-[#111413]"
+                    >
+                      {fmt}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }

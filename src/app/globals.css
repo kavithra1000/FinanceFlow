@@ -47,8 +47,8 @@
 }
 
 :root {
-  --font-geist-sans: Inter, system-ui, -apple-system, sans-serif;
-  --font-geist-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-geist-sans: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  --font-geist-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --radius: 0.625rem;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -80,7 +80,7 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #111413;
 }
 
 .dark {
@@ -136,3 +136,92 @@
   }
 }
 
+@keyframes hero-fade-up {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-scan {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0.4;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(168px);
+    opacity: 0.4;
+  }
+}
+
+@keyframes float-ambient {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.02);
+  }
+}
+
+@keyframes float-ambient-reverse {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+}
+
+@keyframes cta-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.animate-hero-enter {
+  animation: hero-fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-hero-scan {
+  animation: hero-scan 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-float-ambient {
+  animation: float-ambient 9s ease-in-out infinite;
+}
+
+.animate-float-ambient-reverse {
+  animation: float-ambient-reverse 11s ease-in-out infinite;
+}
+
+.animate-cta-breathe {
+  animation: cta-breathe 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-enter,
+  .animate-hero-scan,
+  .animate-float-ambient,
+  .animate-float-ambient-reverse,
+  .animate-cta-breathe {
+    animation: none !important;
+  }
+}

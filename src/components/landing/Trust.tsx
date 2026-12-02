@@ -1,60 +1,80 @@
-import { Shield, Lock, Trash2 } from 'lucide-react'
+import React from "react";
+import { Reveal } from "@/components/landing/MotionPrimitives";
+
+const testimonials = [
+  {
+    quote:
+      '"Batch-converts 10-page client PDFs into QuickBooks-ready CSVs in seconds with zero typos."',
+    initials: "AM",
+    name: "Alex Morgan, CPA",
+    role: "Firm Bookkeeper",
+    avatarBg: "bg-[#111413]",
+  },
+  {
+    quote:
+      '"Month-end Excel sheets without linking my business checking anywhere. Drop, verify, done."',
+    initials: "SK",
+    name: "Samantha Kim",
+    role: "Small Business Owner",
+    avatarBg: "bg-[#059669]",
+  },
+  {
+    quote:
+      '"Legacy paper scans used to break every parser. FinzFlow’s OCR catches rotated tables cleanly."',
+    initials: "DR",
+    name: "David Rivera",
+    role: "Financial Auditor",
+    avatarBg: "bg-[#064e3b]",
+  },
+];
 
 const Trust = () => {
   return (
-    <section className="mt-22 px-5 py-20 bg-slate-50">
-      <div className="mx-auto max-w-6xl">
-        
-        {/* Header */}
-        <div className="text-center mb-16">
-          <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
-            <Shield className="h-8 w-8 text-emerald-600" />
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-semibold text-slate-900">
-            Security You Can Trust
+    <section
+      id="testimonials"
+      className="mx-auto mt-[72px] max-w-[1120px] px-4 sm:px-6 xl:px-0 scroll-mt-28"
+    >
+      {/* Testimonials Header */}
+      <Reveal>
+        <div className="mx-auto flex max-w-[620px] flex-col items-center gap-4 text-center">
+          <span className="inline-flex h-[30px] items-center rounded-full border border-[#e5eae7] bg-[#f6f8f7] px-3.5 text-[11px] font-normal uppercase tracking-[1.1px] text-[#059669]">
+            TRUSTED BY FINANCE TEAMS
+          </span>
+          <h2 className="text-[28px] sm:text-[34px] font-bold leading-[1.24] sm:leading-[42px] tracking-[-0.8px] text-[#111413]">
+            Built for accountants, founders &amp; auditors
           </h2>
-
-          <p className="mt-4 max-w-2xl mx-auto text-slate-600">
-            FinzFlow is built with privacy-first principles.
-            Your bank statements are processed securely and never stored.
-          </p>
         </div>
+      </Reveal>
 
-        {/* Trust Points */}
-        <div className="grid gap-8 sm:grid-cols-3">
-          {[
-            {
-              icon: <Lock className="h-6 w-6 text-emerald-600" />,
-              title: "No Bank Credentials",
-              description: "We never ask for logins, passwords, or account access.",
-            },
-            {
-              icon: <Trash2 className="h-6 w-6 text-emerald-600" />,
-              title: "Automatic Deletion",
-              description: "Files are deleted immediately after conversion.",
-            },
-            {
-              icon: <Shield className="h-6 w-6 text-emerald-600" />,
-              title: "Encrypted Processing",
-              description: "End-to-end encryption for uploads and downloads.",
-            },
-          ].map((item, idx) => (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl p-6 text-center shadow-md hover:shadow-xl transition-transform hover:-translate-y-1"
-            >
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100">
-                {item.icon}
+      {/* Testimonial Grid */}
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {testimonials.map((t, idx) => (
+          <Reveal key={t.name} delay={idx * 100} className="h-full">
+            <div className="flex h-full flex-col justify-between gap-6 rounded-[22px] border border-[#e5eae7] bg-white p-7 shadow-[0_8px_24px_rgba(17,20,19,0.02)] transition-all duration-300 hover:-translate-y-1 hover:border-[#cbebd9] hover:shadow-[0_14px_32px_rgba(6,78,59,0.06)]">
+              <p className="text-[15px] leading-[24px] text-[#525b56]">
+                {t.quote}
+              </p>
+              <div className="flex items-center gap-3">
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white ${t.avatarBg}`}
+                >
+                  {t.initials}
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-[13px] leading-[16px] text-[#111413]">
+                    {t.name}
+                  </span>
+                  <span className="text-[12px] leading-[15px] text-[#7d8781]">
+                    {t.role}
+                  </span>
+                </div>
               </div>
-              <h3 className="text-lg font-semibold text-slate-900 mb-2">{item.title}</h3>
-              <p className="text-sm text-slate-600">{item.description}</p>
             </div>
-          ))}
-        </div>
+          </Reveal>
+        ))}
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Trust
+export default Trust;
