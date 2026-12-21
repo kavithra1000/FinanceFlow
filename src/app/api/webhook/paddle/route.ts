@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { projectPaddleEvent } from "@/lib/paddle-sync";
 import {
   getPaddleEnvironment,
   MAX_PADDLE_WEBHOOK_BYTES,
@@ -54,16 +55,24 @@ export async function POST(req: NextRequest) {
     const environment = getPaddleEnvironment();
 
     try {
-      await db.billingEvent.create({
-        data: {
-          environment,
-          eventId: event.eventId,
-          eventType: event.eventType,
-          occurredAt: event.occurredAt,
-          entityId: event.entityId,
-          processingStatus: "pending",
-        },
+      const outcome = await db.$transaction(async (tx) => {
+        await tx.billingEvent.create({
+          data: {
+            environment,
+            eventId: event.eventId,
+            eventType: event.eventType,
+            occurredAt: event.occurredAt,
+            entityId: event.entityId,
+            processingStatus: "pending",
+          },
+        });
+        return projectPaddleEvent(tx, event, environment);
       });
+
+      return NextResponse.json(
+        { ok: true, status: outcome.status, requestId },
+        { status: 200, headers },
+      );
     } catch (error) {
       if (isUniqueConstraintError(error)) {
         return NextResponse.json(
@@ -77,8 +86,6 @@ export async function POST(req: NextRequest) {
       });
       return NextResponse.json({ code: "PERSISTENCE_FAILED", requestId }, { status: 500, headers });
     }
-
-    return NextResponse.json({ ok: true, requestId }, { status: 200, headers });
   } catch {
     console.error("paddle.webhook_failed", { requestId });
     return NextResponse.json({ code: "WEBHOOK_FAILED", requestId }, { status: 500, headers });

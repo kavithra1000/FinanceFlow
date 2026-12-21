@@ -56,6 +56,7 @@ export interface ParsedPaddleEvent {
   eventType: string;
   occurredAt: Date;
   entityId: string | null;
+  data: Record<string, unknown> | null;
 }
 
 export function parsePaddleEvent(rawBody: string): ParsedPaddleEvent | null {
@@ -85,5 +86,5 @@ export function parsePaddleEvent(rawBody: string): ParsedPaddleEvent | null {
       : null;
   const entityId = data && typeof data.id === "string" ? data.id : null;
 
-  return { eventId, eventType, occurredAt, entityId };
+  return { eventId, eventType, occurredAt, entityId, data };
 }

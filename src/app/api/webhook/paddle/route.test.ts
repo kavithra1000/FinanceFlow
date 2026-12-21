@@ -3,12 +3,24 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
-const { createEvent } = vi.hoisted(() => ({
+const { createEvent, updateEvent, findCustomer } = vi.hoisted(() => ({
   createEvent: vi.fn(),
+  updateEvent: vi.fn(),
+  findCustomer: vi.fn(),
 }));
 
 vi.mock("@/lib/db", () => ({
-  db: { billingEvent: { create: createEvent } },
+  db: {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        billingEvent: { create: createEvent, update: updateEvent },
+        billingCustomer: { findUnique: findCustomer, upsert: vi.fn() },
+        checkoutIntent: { findUnique: vi.fn(), updateMany: vi.fn() },
+        billingSubscription: { findUnique: vi.fn(), upsert: vi.fn() },
+        usageWindow: { upsert: vi.fn() },
+        creditLedger: { create: vi.fn() },
+      }),
+  },
 }));
 
 const TEST_SECRET = "pdl_ntfset_sandbox_secret_fixture";
@@ -42,6 +54,8 @@ describe("POST /api/webhook/paddle", () => {
     vi.stubEnv("PADDLE_WEBHOOK_SECRET", TEST_SECRET);
     vi.stubEnv("PADDLE_ENV", "sandbox");
     createEvent.mockReset().mockResolvedValue({ id: "evt_row_1" });
+    updateEvent.mockReset().mockResolvedValue({ id: "evt_row_1" });
+    findCustomer.mockReset().mockResolvedValue(null);
   });
 
   afterEach(() => {
@@ -68,11 +82,12 @@ describe("POST /api/webhook/paddle", () => {
     expect(createEvent).not.toHaveBeenCalled();
   });
 
-  it("persists a verified sandbox event idempotently", async () => {
+  it("persists a verified sandbox event and quarantines unbound accounts", async () => {
     const now = Math.floor(Date.now() / 1000);
     const res = await POST(webhookRequest(sampleEvent, signPaddlePayload(sampleEvent, now)));
 
     expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ ok: true, status: "ignored" });
     expect(createEvent).toHaveBeenCalledWith({
       data: {
         environment: "sandbox",
