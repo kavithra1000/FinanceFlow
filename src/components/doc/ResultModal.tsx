@@ -15,6 +15,7 @@ export default function ResultModal() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isResultReady = Boolean(summary);
   const formatLabel = exportFormat.toUpperCase();
+  const reviewCount = transactions.filter((tx) => tx.needsReview).length;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -114,6 +115,16 @@ export default function ResultModal() {
               <p className="mt-2 break-all text-xs text-muted-foreground">
                 Reference: {summary.requestId}
               </p>
+            </div>
+          )}
+
+          {reviewCount > 0 && (
+            <div
+              role="status"
+              className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200"
+            >
+              {reviewCount} {reviewCount === 1 ? "row needs" : "rows need"} review — running balance
+              did not match.
             </div>
           )}
 

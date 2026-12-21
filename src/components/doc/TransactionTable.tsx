@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useResultStore, type TransactionRow } from "@/stores/useResultStore";
-import { Trash2 } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 
 const TransactionTable: React.FC = () => {
   const transactions = useResultStore((state) => state.transactions);
@@ -20,7 +20,12 @@ const TransactionTable: React.FC = () => {
     field: keyof TransactionRow,
     value: string | number,
   ) => {
-    updateTransaction(index, { [field]: value });
+    updateTransaction(index, {
+      [field]: value,
+      ...(field === "debit" || field === "credit"
+        ? { needsReview: false, reviewReason: undefined }
+        : {}),
+    });
   };
 
   if (transactions.length === 0) return null;
@@ -54,7 +59,12 @@ const TransactionTable: React.FC = () => {
         </thead>
         <tbody className="divide-y divide-border">
           {transactions.map((tx, index) => (
-            <tr key={index} className="hover:bg-muted/50 transition-colors group">
+            <tr
+              key={index}
+              className={`hover:bg-muted/50 transition-colors group ${
+                tx.needsReview ? "bg-amber-500/10" : ""
+              }`}
+            >
               <td className="px-4 py-2">
                 <input
                   type="text"
@@ -65,13 +75,24 @@ const TransactionTable: React.FC = () => {
                 />
               </td>
               <td className="px-4 py-2">
-                <input
-                  type="text"
-                  aria-label={`Description for row ${index + 1}`}
-                  value={tx.description}
-                  onChange={(e) => handleInputChange(index, "description", e.target.value)}
-                  className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none"
-                />
+                <div className="flex items-center gap-1.5">
+                  {tx.needsReview && (
+                    <span
+                      title={tx.reviewReason ?? "Needs review"}
+                      aria-label={tx.reviewReason ?? "Needs review"}
+                      className="inline-flex shrink-0 text-amber-600 dark:text-amber-400"
+                    >
+                      <AlertTriangle aria-hidden="true" size={15} />
+                    </span>
+                  )}
+                  <input
+                    type="text"
+                    aria-label={`Description for row ${index + 1}`}
+                    value={tx.description}
+                    onChange={(e) => handleInputChange(index, "description", e.target.value)}
+                    className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none"
+                  />
+                </div>
               </td>
               <td className="px-4 py-2">
                 <input

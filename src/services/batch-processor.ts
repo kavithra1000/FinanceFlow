@@ -1,7 +1,7 @@
 import { extractTextFromBuffer, PdfPageLimitError } from "@/utils/pdf-tools";
 import { cleanExtractedText } from "@/utils/clean-text";
 import { getStructuredData } from "./ai-service";
-import { reconcileTransactionDirections } from "./reconcile";
+import { extractOpeningBalance, reconcileTransactionDirections } from "./reconcile";
 import { conversionFileMessages, type ConversionFileFailure } from "@/types/conversion";
 import type { TransactionRow } from "@/types/transaction";
 
@@ -34,7 +34,8 @@ async function processSingleFile(file: File, index: number): Promise<FileOutcome
         balance: typeof tx.balance === "number" ? tx.balance : undefined,
       }));
 
-    const rows = reconcileTransactionDirections(normalizedRows);
+    const openingBalance = extractOpeningBalance(cleanedText);
+    const rows = reconcileTransactionDirections(normalizedRows, openingBalance);
     if (rows.length > 0) return { rows };
     code = "NO_TRANSACTIONS";
   } catch (error) {

@@ -6,4 +6,6 @@ export interface TransactionRow {
   debit?: number | null;
   credit?: number | null;
   balance?: number | null;
+  needsReview?: boolean;
+  reviewReason?: string;
 }
