@@ -37,19 +37,41 @@ export default function ContactSection() {
     setTouched((prev) => ({ ...prev, [field]: true }));
   };
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setTouched({ name: true, email: true, description: true });
     if (!isValid) return;
     setStatus("loading");
-    // Simulate an API call
-    await new Promise((r) => setTimeout(r, 1600));
-    setStatus("success");
+    setErrorMessage("");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setErrorMessage(
+          typeof data?.error === "string"
+            ? data.error
+            : "Unable to send message. Please email support@finzflow.com.",
+        );
+        setStatus("error");
+        return;
+      }
+      setStatus("success");
+    } catch {
+      setErrorMessage("Unable to send message. Please email support@finzflow.com.");
+      setStatus("error");
+    }
   };
 
   const handleReset = () => {
     setForm({ name: "", email: "", description: "" });
     setTouched({});
+    setErrorMessage("");
     setStatus("idle");
   };
 
@@ -123,10 +145,10 @@ export default function ContactSection() {
                   Email us
                 </p>
                 <a
-                  href="mailto:support@puretextclean.com"
+                  href="mailto:support@finzflow.com"
                   className="text-sm font-semibold text-slate-800 hover:text-emerald-600 transition-colors break-all"
                 >
-                  support@puretextclean.com
+                  support@finzflow.com
                 </a>
                 <p className="mt-1 text-xs text-slate-400">For general inquiries &amp; support</p>
               </div>
@@ -294,6 +316,15 @@ export default function ContactSection() {
                     </span>
                   </div>
                 </div>
+
+                {status === "error" && errorMessage && (
+                  <p
+                    role="alert"
+                    className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+                  >
+                    {errorMessage}
+                  </p>
+                )}
 
                 {/* Submit */}
                 <button

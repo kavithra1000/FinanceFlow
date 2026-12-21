@@ -35,6 +35,7 @@ const footerColumns = [
     links: [
       { name: "Privacy Policy", href: "/privacy" },
       { name: "Terms of Service", href: "/terms" },
+      { name: "Refund Policy", href: "/refund" },
       { name: "Security Standards", href: "/security" },
       { name: "Cookie Policy", href: "/cookies" },
     ],

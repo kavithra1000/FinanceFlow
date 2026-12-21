@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Header from "../landing/Header";
 import Footer from "./Footer";
-import { Shield, Scale, Cookie, Lock, ChevronRight } from "lucide-react";
+import { Shield, Scale, Cookie, Lock, RotateCcw, ChevronRight } from "lucide-react";
 
 interface DocPageLayoutProps {
   title: string;
@@ -33,6 +33,7 @@ export default function DocPageLayout({
   const navItems = [
     { name: "Privacy Policy", href: "/privacy", icon: Shield },
     { name: "Terms of Service", href: "/terms", icon: Scale },
+    { name: "Refund Policy", href: "/refund", icon: RotateCcw },
     { name: "Cookie Policy", href: "/cookies", icon: Cookie },
     { name: "Security", href: "/security", icon: Lock },
   ];
