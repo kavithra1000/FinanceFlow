@@ -23,7 +23,7 @@ function toExportRows(data: TransactionRow[], escapeCsvText: boolean) {
   }));
 }
 
-export function createExcelBuffer(data: TransactionRow[]): Buffer {
+export function createExcelUint8Array(data: TransactionRow[]): Uint8Array {
   const worksheet = XLSX.utils.json_to_sheet(toExportRows(data, false), {
     header: ["date", "description", "debit", "credit", "balance"],
   });
@@ -40,7 +40,16 @@ export function createExcelBuffer(data: TransactionRow[]): Buffer {
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "Bank Transactions");
 
-  return XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
+  const arrayBuffer = XLSX.write(workbook, { type: "array", bookType: "xlsx" }) as ArrayBuffer;
+  return new Uint8Array(arrayBuffer);
+}
+
+export function createExcelBuffer(data: TransactionRow[]): Buffer {
+  return Buffer.from(createExcelUint8Array(data));
+}
+
+export function createJsonExport(data: TransactionRow[]): string {
+  return JSON.stringify(toExportRows(data, false), null, 2);
 }
 
 export function createCsvBuffer(data: TransactionRow[]): string {
