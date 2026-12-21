@@ -1,4 +1,12 @@
 import { extractText, getDocumentProxy } from "unpdf";
+import { PDF_UPLOAD_LIMITS } from "@/lib/pdf-upload-limits";
+
+export class PdfPageLimitError extends Error {
+  constructor() {
+    super("PDF exceeds the page limit.");
+    this.name = "PdfPageLimitError";
+  }
+}
 
 interface PositionedItem {
   str: string;
@@ -42,6 +50,10 @@ function formatPageWithColumns(items: PositionedItem[]): string {
 export async function extractTextFromBuffer(fileBuffer: Buffer | Uint8Array): Promise<string> {
   const pdf = await getDocumentProxy(new Uint8Array(fileBuffer), { verbosity: 0 });
   try {
+    if (typeof pdf.numPages === "number" && pdf.numPages > PDF_UPLOAD_LIMITS.pages) {
+      throw new PdfPageLimitError();
+    }
+
     // Use coordinate-aware extraction when a real PDFDocumentProxy is available.
     if (typeof (pdf as { getPage?: unknown }).getPage === "function" && pdf.numPages > 0) {
       const pages: string[] = [];

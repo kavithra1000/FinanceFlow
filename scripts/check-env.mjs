@@ -5,11 +5,7 @@ const building = process.argv.includes("--build");
 const ci = process.env.CI === "true";
 loadEnvConfig(process.cwd(), !building);
 
-const required = [
-  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-  "CLERK_SECRET_KEY",
-  "DATABASE_URL",
-];
+const required = ["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "CLERK_SECRET_KEY", "DATABASE_URL"];
 if (!ci && !building) required.push("GEMINI_API_KEY");
 
 const legacyEnabled = process.env.ENABLE_LEMON_SQUEEZY;
@@ -38,6 +34,10 @@ for (const name of [
 }
 if (legacyEnabled !== undefined && !["true", "false"].includes(legacyEnabled)) {
   errors.push("ENABLE_LEMON_SQUEEZY must be true or false");
+}
+const realConversionEnabled = process.env.ENABLE_REAL_CONVERSION;
+if (realConversionEnabled !== undefined && !["true", "false"].includes(realConversionEnabled)) {
+  errors.push("ENABLE_REAL_CONVERSION must be true or false");
 }
 if (ci && (process.env.GEMINI_API_KEY || legacyEnabled === "true")) {
   errors.push("CI requires mocked Gemini and disabled legacy payments");

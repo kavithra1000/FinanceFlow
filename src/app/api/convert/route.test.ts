@@ -319,4 +319,29 @@ describe("conversion uploads", () => {
     expect((await response.json()).code).toBe("FREE_LIMIT_EXCEEDED");
     expect(getDocumentProxy).not.toHaveBeenCalled();
   });
+
+  it("rejects conversion when ENABLE_REAL_CONVERSION is false without reading body or calling providers", async () => {
+    vi.stubEnv("ENABLE_REAL_CONVERSION", "false");
+    const response = await POST(upload(pdf(1)));
+    vi.unstubAllEnvs();
+
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe("CONVERSION_DISABLED");
+    expect(upsert).not.toHaveBeenCalled();
+    expect(getDocumentProxy).not.toHaveBeenCalled();
+    expect(new GoogleGenAI({}).models.generateContent).not.toHaveBeenCalled();
+  });
+
+  it("defaults real conversion off in production when ENABLE_REAL_CONVERSION is unset", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("ENABLE_REAL_CONVERSION", "");
+    delete process.env.ENABLE_REAL_CONVERSION;
+
+    const response = await POST(upload(pdf(1)));
+    vi.unstubAllEnvs();
+
+    expect(response.status).toBe(503);
+    expect((await response.json()).code).toBe("CONVERSION_DISABLED");
+    expect(getDocumentProxy).not.toHaveBeenCalled();
+  });
 });

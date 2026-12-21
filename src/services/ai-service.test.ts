@@ -77,3 +77,12 @@ it("rejects malformed provider JSON payloads", async () => {
     "Transaction extraction failed.",
   );
 });
+
+it("times out a hanging provider call", async () => {
+  const { generateContent } = new GoogleGenAI({}).models;
+  vi.mocked(generateContent).mockImplementation(() => new Promise(() => {}));
+
+  await expect(getStructuredData("Example Bank statement", undefined, 0, 20)).rejects.toThrow(
+    "Transaction extraction failed.",
+  );
+});

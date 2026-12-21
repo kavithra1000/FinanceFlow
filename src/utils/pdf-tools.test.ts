@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { extractTextFromBuffer } from "./pdf-tools";
+import { PDF_UPLOAD_LIMITS } from "@/lib/pdf-upload-limits";
+import { extractTextFromBuffer, PdfPageLimitError } from "./pdf-tools";
 
 const { getDocumentProxy, extractText } = vi.hoisted(() => ({
   getDocumentProxy: vi.fn(),
@@ -38,6 +39,22 @@ describe("extractTextFromBuffer", () => {
 
     // Deposits header and 3,250.00 should align vertically at the same column offset.
     expect(rowLine.indexOf("3,250.00")).toBe(headerLine.indexOf("Deposits"));
+    expect(destroy).toHaveBeenCalledOnce();
+  });
+
+  it("rejects PDFs exceeding the page limit before reading pages", async () => {
+    const getPage = vi.fn();
+    const destroy = vi.fn().mockResolvedValue(undefined);
+    getDocumentProxy.mockResolvedValue({
+      numPages: PDF_UPLOAD_LIMITS.pages + 1,
+      getPage,
+      destroy,
+    });
+
+    await expect(extractTextFromBuffer(Buffer.from("%PDF-1.7"))).rejects.toBeInstanceOf(
+      PdfPageLimitError,
+    );
+    expect(getPage).not.toHaveBeenCalled();
     expect(destroy).toHaveBeenCalledOnce();
   });
 });

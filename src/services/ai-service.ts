@@ -5,6 +5,8 @@ import type { TransactionRow } from "@/types/transaction";
 
 let client: GoogleGenAI | undefined;
 
+export const GEMINI_TIMEOUT_MS = 30_000;
+
 const transactionSchema = {
   type: "object",
   properties: {
@@ -83,6 +85,7 @@ export async function getStructuredData(
   rawText: string,
   fileBuffer?: Buffer,
   retryCount = 0,
+  timeoutMs = GEMINI_TIMEOUT_MS,
 ): Promise<TransactionRow[]> {
   try {
     client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -104,18 +107,27 @@ export async function getStructuredData(
       parts.push({ text: `Text Content:\n${rawText}` });
     }
 
-    const response = await client.models.generateContent({
-      model: "gemini-2.5-flash-lite", // Highly optimized for multimodal extraction
-      contents: [
-        {
-          role: "user",
-          parts: parts,
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const response = await Promise.race([
+      client.models.generateContent({
+        model: "gemini-2.5-flash-lite", // Highly optimized for multimodal extraction
+        contents: [
+          {
+            role: "user",
+            parts: parts,
+          },
+        ],
+        config: {
+          abortSignal: AbortSignal.timeout(timeoutMs),
+          responseMimeType: "application/json",
+          responseJsonSchema: transactionSchema,
         },
-      ],
-      config: {
-        responseMimeType: "application/json",
-        responseJsonSchema: transactionSchema,
-      },
+      }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("AI request timed out")), timeoutMs);
+      }),
+    ]).finally(() => {
+      if (timer) clearTimeout(timer);
     });
 
     const outputText = response.text;
@@ -132,7 +144,7 @@ export async function getStructuredData(
       if (err.status === 429 && retryCount < 3) {
         const waitTime = Math.pow(2, retryCount) * 2000;
         await new Promise((res) => setTimeout(res, waitTime));
-        return getStructuredData(rawText, fileBuffer, retryCount + 1);
+        return getStructuredData(rawText, fileBuffer, retryCount + 1, timeoutMs);
       }
     }
 

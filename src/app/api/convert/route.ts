@@ -6,6 +6,7 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { db } from "@/lib/db";
 import type { ConversionSummary } from "@/types/conversion";
 import { pdfUploadFailure } from "@/lib/pdf-upload-limits";
+import { realConversionEnabled } from "@/lib/conversion-config";
 import { readPdfUpload } from "./read-pdf-upload";
 
 const MAX_FREE_FILES = 5;
@@ -31,6 +32,10 @@ export async function POST(req: NextRequest) {
     const { userId } = await auth();
     if (!userId) {
       return failure(401, "AUTH_REQUIRED", "Sign in to convert statements.");
+    }
+
+    if (!realConversionEnabled()) {
+      return failure(503, "CONVERSION_DISABLED", "Statement conversion is currently disabled.");
     }
 
     const upload = await readPdfUpload(req);

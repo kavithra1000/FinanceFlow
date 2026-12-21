@@ -2,6 +2,7 @@ const MB = 1_000_000;
 
 export const PDF_UPLOAD_LIMITS = {
   files: 10,
+  pages: 20,
   fileBytes: 3 * MB,
   totalBytes: 4 * MB,
 } as const;
