@@ -55,7 +55,7 @@
     "zustand": "^5.0.9"
   },
   "devDependencies": {
-    "@next/env": "16.4.6",
+    "@next/env": "16.5.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "24.19.4",
     "@types/pg": "^8.20.3",
