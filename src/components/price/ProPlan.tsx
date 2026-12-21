@@ -3,48 +3,93 @@
 import Link from "next/link";
 import { FiCheckCircle, FiInfo } from "react-icons/fi";
 import { Button } from "../ui/button";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 
 export const ProPlan = ({
   billing,
   checkoutEnabled,
+  checkoutSuccess = false,
 }: {
   billing: "monthly" | "yearly";
   checkoutEnabled: boolean;
+  checkoutSuccess?: boolean;
 }) => {
   const [loading, setLoading] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
-  const { user } = useUser();
+  const [error, setError] = useState("");
+  const [subscriptionActive, setSubscriptionActive] = useState(false);
+  const { isSignedIn } = useUser();
   const price = billing === "monthly" ? "$9" : "$79";
+  const isPro = Boolean(isSignedIn && subscriptionActive);
 
-  const isPro = user?.publicMetadata?.isPro === true;
-  const customerPortalUrl = user?.publicMetadata?.customerPortalUrl as string | undefined;
+  useEffect(() => {
+    if (!isSignedIn) return;
+
+    let cancelled = false;
+    fetch("/api/billing/status")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { isPro?: boolean } | null) => {
+        if (cancelled || !data) return;
+        setSubscriptionActive(data.isPro === true);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isSignedIn]);
 
   const handleUpgrade = async () => {
     if (!checkoutEnabled) return;
-    if (!user) return alert("Please log in first");
+    if (!isSignedIn) {
+      setError("Please sign in first to upgrade to Pro.");
+      return;
+    }
 
     setLoading(true);
+    setError("");
 
     try {
-      const customerEmail = user.emailAddresses?.[0]?.emailAddress ?? undefined;
-      const response = await fetch("/api/checkout", {
+      const response = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ billing, customerEmail, userId: user.id }),
+        body: JSON.stringify({ billing }),
       });
 
-      const data = await response.json();
+      const data = (await response.json().catch(() => null)) as {
+        checkoutUrl?: string | null;
+        error?: string;
+      } | null;
 
-      if (!response.ok || !data.checkoutUrl) {
-        throw new Error(data?.error || "Unable to create checkout session");
+      if (!response.ok || !data?.checkoutUrl) {
+        throw new Error(data?.error || "Unable to start checkout.");
       }
 
       window.location.href = data.checkoutUrl;
-    } catch (error) {
-      console.error("Checkout error:", error);
-      alert("Failed to start checkout. Please try again.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to start checkout.");
+      setLoading(false);
+    }
+  };
+
+  const handleManagePortal = async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/billing/portal", { method: "POST" });
+      const data = (await response.json().catch(() => null)) as {
+        url?: string;
+        error?: string;
+      } | null;
+
+      if (!response.ok || !data?.url) {
+        throw new Error(data?.error || "Your portal link is not ready yet.");
+      }
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to open billing portal.");
+    } finally {
       setLoading(false);
     }
   };
@@ -121,22 +166,26 @@ export const ProPlan = ({
         ))}
       </ul>
 
-      {/* Upgrade Button */}
+      {checkoutSuccess && !isPro && (
+        <p className="mt-4 rounded-lg bg-white/15 px-3 py-2 text-xs text-emerald-50">
+          Payment received. Confirming your plan…
+        </p>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-950/40 px-3 py-2 text-xs text-red-100">
+          {error}
+        </p>
+      )}
+
+      {/* Upgrade / Manage Button */}
       {isPro ? (
         <Button
-          disabled={!checkoutEnabled}
-          onClick={() => {
-            if (customerPortalUrl) {
-              window.open(customerPortalUrl, "_blank");
-            } else {
-              alert(
-                "Your portal link is not ready yet. Try again in a moment, or contact support.",
-              );
-            }
-          }}
+          disabled={!checkoutEnabled || loading}
+          onClick={handleManagePortal}
           className="mt-8 w-full font-semibold shadow-md bg-white text-[#047857] hover:bg-emerald-50 cursor-pointer"
         >
-          Manage Subscription
+          {loading ? "Opening portal..." : "Manage Subscription"}
         </Button>
       ) : (
         <Button
