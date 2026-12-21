@@ -5,10 +5,10 @@ import { legacyBillingEnabled } from "@/lib/legacy-billing";
 
 const Page = () => {
   return (
-    <div className="font-sans">
-      <Header themed />
+    <div className="font-sans bg-white text-[#111413]">
+      <Header />
       <PricingSection checkoutEnabled={legacyBillingEnabled} />
-      <Footer themed />
+      <Footer />
     </div>
   );
 };

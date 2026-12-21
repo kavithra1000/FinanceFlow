@@ -1,61 +1,60 @@
-'use client'
+"use client";
 
-import React, { useState } from 'react'
-import { Mail, Clock, Send, CheckCircle2, MessageSquare, User, AtSign } from 'lucide-react'
+import React, { useState } from "react";
+import { Mail, Clock, Send, CheckCircle2, MessageSquare, User, AtSign } from "lucide-react";
 
 type FormState = {
-  name: string
-  email: string
-  description: string
-}
+  name: string;
+  email: string;
+  description: string;
+};
 
-type Status = 'idle' | 'loading' | 'success' | 'error'
+type Status = "idle" | "loading" | "success" | "error";
 
 export default function ContactSection() {
-  const [form, setForm] = useState<FormState>({ name: '', email: '', description: '' })
-  const [status, setStatus] = useState<Status>('idle')
-  const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({})
+  const [form, setForm] = useState<FormState>({ name: "", email: "", description: "" });
+  const [status, setStatus] = useState<Status>("idle");
+  const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({});
 
-  const errors: Partial<Record<keyof FormState, string>> = {}
-  if (touched.name && !form.name.trim()) errors.name = 'Name is required.'
-  if (touched.email && !form.email.trim()) errors.email = 'Email is required.'
+  const errors: Partial<Record<keyof FormState, string>> = {};
+  if (touched.name && !form.name.trim()) errors.name = "Name is required.";
+  if (touched.email && !form.email.trim()) errors.email = "Email is required.";
   else if (touched.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-    errors.email = 'Please enter a valid email.'
+    errors.email = "Please enter a valid email.";
   if (touched.description && form.description.trim().length < 10)
-    errors.description = 'Please describe your issue (at least 10 characters).'
+    errors.description = "Please describe your issue (at least 10 characters).";
 
   const isValid =
     form.name.trim() &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email) &&
-    form.description.trim().length >= 10
+    form.description.trim().length >= 10;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
   const handleBlur = (field: keyof FormState) => {
-    setTouched((prev) => ({ ...prev, [field]: true }))
-  }
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setTouched({ name: true, email: true, description: true })
-    if (!isValid) return
-    setStatus('loading')
+    e.preventDefault();
+    setTouched({ name: true, email: true, description: true });
+    if (!isValid) return;
+    setStatus("loading");
     // Simulate an API call
-    await new Promise((r) => setTimeout(r, 1600))
-    setStatus('success')
-  }
+    await new Promise((r) => setTimeout(r, 1600));
+    setStatus("success");
+  };
 
   const handleReset = () => {
-    setForm({ name: '', email: '', description: '' })
-    setTouched({})
-    setStatus('idle')
-  }
+    setForm({ name: "", email: "", description: "" });
+    setTouched({});
+    setStatus("idle");
+  };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center px-5 py-22 overflow-hidden">
-
+    <section className="relative min-h-screen flex flex-col items-center justify-center px-5 pt-32 pb-20 sm:pt-36 overflow-hidden">
       {/* ── Grid texture (matches site pattern) ─────────────────────────────── */}
       <div
         className="absolute inset-0 -z-10 opacity-[0.35]"
@@ -64,7 +63,7 @@ export default function ContactSection() {
             linear-gradient(to right, #d1fae5 1px, transparent 1px),
             linear-gradient(to bottom, #d1fae5 1px, transparent 1px)
           `,
-          backgroundSize: '40px 40px',
+          backgroundSize: "40px 40px",
         }}
       />
 
@@ -83,13 +82,24 @@ export default function ContactSection() {
         </div>
 
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight tracking-tight">
-          Get in{' '}
+          Get in{" "}
           <span className="relative inline-block">
             <span className="relative z-10 bg-linear-to-r from-emerald-600 via-green-500 to-teal-500 bg-clip-text text-transparent">
               Touch
             </span>
-            <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 200 8" preserveAspectRatio="none">
-              <path d="M0,6 C50,0 150,0 200,6" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+            <svg
+              className="absolute -bottom-1 left-0 w-full"
+              height="8"
+              viewBox="0 0 200 8"
+              preserveAspectRatio="none"
+            >
+              <path
+                d="M0,6 C50,0 150,0 200,6"
+                stroke="#10b981"
+                strokeWidth="2.5"
+                fill="none"
+                strokeLinecap="round"
+              />
             </svg>
           </span>
         </h1>
@@ -100,10 +110,8 @@ export default function ContactSection() {
 
       {/* ── Main content grid ────────────────────────────────────────────────── */}
       <div className="w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-
         {/* ── LEFT: Contact info cards ─────────────────────────────────────── */}
         <div className="lg:col-span-2 flex flex-col gap-4">
-
           {/* Email card */}
           <div className="group rounded-2xl border border-slate-200 bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md hover:border-emerald-200 transition-all duration-300 p-6">
             <div className="flex items-start gap-4">
@@ -111,7 +119,9 @@ export default function ContactSection() {
                 <Mail className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Email us</p>
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">
+                  Email us
+                </p>
                 <a
                   href="mailto:support@puretextclean.com"
                   className="text-sm font-semibold text-slate-800 hover:text-emerald-600 transition-colors break-all"
@@ -130,7 +140,9 @@ export default function ContactSection() {
                 <Clock className="w-5 h-5 text-emerald-600" />
               </div>
               <div>
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">Response time</p>
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-1">
+                  Response time
+                </p>
                 <p className="text-sm font-semibold text-slate-800">We reply within 24 hours</p>
                 <p className="mt-1 text-xs text-slate-400">Mon – Fri, 9 AM – 6 PM UTC</p>
               </div>
@@ -139,12 +151,14 @@ export default function ContactSection() {
 
           {/* What to include hint */}
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-6">
-            <p className="text-xs font-bold text-emerald-700 uppercase tracking-widest mb-3">Tips for faster help</p>
+            <p className="text-xs font-bold text-emerald-700 uppercase tracking-widest mb-3">
+              Tips for faster help
+            </p>
             <ul className="space-y-2">
               {[
-                'Describe your issue clearly',
-                'Mention your account email',
-                'Attach screenshots if helpful',
+                "Describe your issue clearly",
+                "Mention your account email",
+                "Attach screenshots if helpful",
               ].map((tip) => (
                 <li key={tip} className="flex items-center gap-2 text-xs text-emerald-800">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -157,7 +171,6 @@ export default function ContactSection() {
 
         {/* ── RIGHT: Contact form ──────────────────────────────────────────── */}
         <div className="lg:col-span-3 rounded-3xl border border-slate-200 bg-white/90 backdrop-blur-xl shadow-xl shadow-slate-900/5 overflow-hidden">
-
           {/* Card header */}
           <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100 bg-white/95">
             <span className="w-3 h-3 rounded-full bg-red-400" />
@@ -167,7 +180,7 @@ export default function ContactSection() {
           </div>
 
           <div className="p-7 sm:p-8">
-            {status === 'success' ? (
+            {status === "success" ? (
               /* ── Success state ────────────────────────────────────────────── */
               <div className="flex flex-col items-center justify-center text-center py-10 gap-5">
                 <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center">
@@ -176,8 +189,9 @@ export default function ContactSection() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 mb-2">Message sent!</h3>
                   <p className="text-sm text-slate-500 max-w-xs mx-auto">
-                    Thanks for reaching out. We&apos;ll get back to you at{' '}
-                    <span className="font-medium text-emerald-700">{form.email}</span> within 24 hours.
+                    Thanks for reaching out. We&apos;ll get back to you at{" "}
+                    <span className="font-medium text-emerald-700">{form.email}</span> within 24
+                    hours.
                   </p>
                 </div>
                 <button
@@ -190,10 +204,12 @@ export default function ContactSection() {
             ) : (
               /* ── Form ─────────────────────────────────────────────────────── */
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
-
                 {/* Name */}
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-name" className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="contact-name"
+                    className="flex items-center gap-1.5 text-sm font-medium text-slate-700"
+                  >
                     <User className="w-3.5 h-3.5 text-slate-400" />
                     Full Name
                   </label>
@@ -203,20 +219,25 @@ export default function ContactSection() {
                     type="text"
                     value={form.name}
                     onChange={handleChange}
-                    onBlur={() => handleBlur('name')}
+                    onBlur={() => handleBlur("name")}
                     placeholder="Jane Doe"
                     className={`w-full px-4 py-3 rounded-xl border text-sm text-slate-800 placeholder-slate-400 bg-slate-50 outline-none transition-all duration-200
                       focus:ring-2 focus:ring-emerald-400/50 focus:border-emerald-400 focus:bg-white
-                      ${errors.name ? 'border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400' : 'border-slate-200 hover:border-slate-300'}`}
+                      ${errors.name ? "border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400" : "border-slate-200 hover:border-slate-300"}`}
                   />
                   {errors.name && (
-                    <p className="text-xs text-red-500 flex items-center gap-1 mt-1">{errors.name}</p>
+                    <p className="text-xs text-red-500 flex items-center gap-1 mt-1">
+                      {errors.name}
+                    </p>
                   )}
                 </div>
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-email" className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="contact-email"
+                    className="flex items-center gap-1.5 text-sm font-medium text-slate-700"
+                  >
                     <AtSign className="w-3.5 h-3.5 text-slate-400" />
                     Email Address
                   </label>
@@ -226,20 +247,25 @@ export default function ContactSection() {
                     type="email"
                     value={form.email}
                     onChange={handleChange}
-                    onBlur={() => handleBlur('email')}
+                    onBlur={() => handleBlur("email")}
                     placeholder="jane@example.com"
                     className={`w-full px-4 py-3 rounded-xl border text-sm text-slate-800 placeholder-slate-400 bg-slate-50 outline-none transition-all duration-200
                       focus:ring-2 focus:ring-emerald-400/50 focus:border-emerald-400 focus:bg-white
-                      ${errors.email ? 'border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400' : 'border-slate-200 hover:border-slate-300'}`}
+                      ${errors.email ? "border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400" : "border-slate-200 hover:border-slate-300"}`}
                   />
                   {errors.email && (
-                    <p className="text-xs text-red-500 flex items-center gap-1 mt-1">{errors.email}</p>
+                    <p className="text-xs text-red-500 flex items-center gap-1 mt-1">
+                      {errors.email}
+                    </p>
                   )}
                 </div>
 
                 {/* Description */}
                 <div className="space-y-1.5">
-                  <label htmlFor="contact-description" className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="contact-description"
+                    className="flex items-center gap-1.5 text-sm font-medium text-slate-700"
+                  >
                     <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
                     Message
                   </label>
@@ -249,11 +275,11 @@ export default function ContactSection() {
                     rows={5}
                     value={form.description}
                     onChange={handleChange}
-                    onBlur={() => handleBlur('description')}
+                    onBlur={() => handleBlur("description")}
                     placeholder="Tell us what's on your mind…"
                     className={`w-full px-4 py-3 rounded-xl border text-sm text-slate-800 placeholder-slate-400 bg-slate-50 outline-none transition-all duration-200 resize-none
                       focus:ring-2 focus:ring-emerald-400/50 focus:border-emerald-400 focus:bg-white
-                      ${errors.description ? 'border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400' : 'border-slate-200 hover:border-slate-300'}`}
+                      ${errors.description ? "border-red-300 bg-red-50/30 focus:ring-red-300/50 focus:border-red-400" : "border-slate-200 hover:border-slate-300"}`}
                   />
                   <div className="flex items-start justify-between">
                     {errors.description ? (
@@ -261,7 +287,9 @@ export default function ContactSection() {
                     ) : (
                       <span />
                     )}
-                    <span className={`text-xs tabular-nums ${form.description.length < 10 ? 'text-slate-400' : 'text-emerald-600'}`}>
+                    <span
+                      className={`text-xs tabular-nums ${form.description.length < 10 ? "text-slate-400" : "text-emerald-600"}`}
+                    >
                       {form.description.length} chars
                     </span>
                   </div>
@@ -270,10 +298,10 @@ export default function ContactSection() {
                 {/* Submit */}
                 <button
                   type="submit"
-                  disabled={status === 'loading'}
+                  disabled={status === "loading"}
                   className="w-full flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-linear-to-br from-emerald-600 to-green-600 text-white text-sm font-bold shadow-lg shadow-emerald-500/25 hover:shadow-xl hover:shadow-emerald-500/35 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-70 disabled:cursor-not-allowed disabled:hover:translate-y-0"
                 >
-                  {status === 'loading' ? (
+                  {status === "loading" ? (
                     <>
                       <span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" />
                       Sending…
@@ -287,8 +315,8 @@ export default function ContactSection() {
                 </button>
 
                 <p className="text-center text-xs text-slate-400">
-                  We reply within{' '}
-                  <span className="font-semibold text-emerald-600">24 hours</span>. Your data is always private.
+                  We reply within <span className="font-semibold text-emerald-600">24 hours</span>.
+                  Your data is always private.
                 </p>
               </form>
             )}
@@ -296,5 +324,5 @@ export default function ContactSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

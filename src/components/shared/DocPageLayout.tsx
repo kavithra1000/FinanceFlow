@@ -1,21 +1,21 @@
-'use client'
+"use client";
 
-import React from 'react'
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import Header from '../landing/Header'
-import Footer from './Footer'
-import { Shield, Scale, Cookie, Lock, ChevronRight } from 'lucide-react'
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Header from "../landing/Header";
+import Footer from "./Footer";
+import { Shield, Scale, Cookie, Lock, ChevronRight } from "lucide-react";
 
 interface DocPageLayoutProps {
-  title: string
-  highlight: string          // the word rendered in emerald gradient
-  badge: string
-  description: string
-  lastUpdated: string
-  children: React.ReactNode
-  toc: { id: string; label: string }[]
-  fileLabel: string          // shown in mac-window bar e.g. "privacy_policy.tsx"
+  title: string;
+  highlight: string; // the word rendered in emerald gradient
+  badge: string;
+  description: string;
+  lastUpdated: string;
+  children: React.ReactNode;
+  toc: { id: string; label: string }[];
+  fileLabel: string; // shown in mac-window bar e.g. "privacy_policy.tsx"
 }
 
 export default function DocPageLayout({
@@ -28,22 +28,21 @@ export default function DocPageLayout({
   toc,
   fileLabel,
 }: DocPageLayoutProps) {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const navItems = [
-    { name: 'Privacy Policy',   href: '/privacy',  icon: Shield },
-    { name: 'Terms of Service', href: '/terms',    icon: Scale  },
-    { name: 'Cookie Policy',    href: '/cookies',  icon: Cookie },
-    { name: 'Security',         href: '/security', icon: Lock   },
-  ]
+    { name: "Privacy Policy", href: "/privacy", icon: Shield },
+    { name: "Terms of Service", href: "/terms", icon: Scale },
+    { name: "Cookie Policy", href: "/cookies", icon: Cookie },
+    { name: "Security", href: "/security", icon: Lock },
+  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-white antialiased">
       <Header />
 
       {/* ── Section wrapper — identical structure to ContactSection ───────── */}
-      <section className="relative flex-grow flex flex-col items-center px-5 py-22 overflow-hidden">
-
+      <section className="relative flex-grow flex flex-col items-center px-5 pt-32 pb-20 sm:pt-36 overflow-hidden">
         {/* ── Grid texture ────────────────────────────────────────────────── */}
         <div
           className="absolute inset-0 -z-10 opacity-[0.35]"
@@ -52,7 +51,7 @@ export default function DocPageLayout({
               linear-gradient(to right, #d1fae5 1px, transparent 1px),
               linear-gradient(to bottom, #d1fae5 1px, transparent 1px)
             `,
-            backgroundSize: '40px 40px',
+            backgroundSize: "40px 40px",
           }}
         />
 
@@ -73,13 +72,24 @@ export default function DocPageLayout({
 
           {/* Heading with emerald gradient + SVG underline */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight tracking-tight">
-            {title}{' '}
+            {title}{" "}
             <span className="relative inline-block">
               <span className="relative z-10 bg-gradient-to-r from-emerald-600 via-green-500 to-teal-500 bg-clip-text text-transparent">
                 {highlight}
               </span>
-              <svg className="absolute -bottom-1 left-0 w-full" height="8" viewBox="0 0 200 8" preserveAspectRatio="none">
-                <path d="M0,6 C50,0 150,0 200,6" stroke="#10b981" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <svg
+                className="absolute -bottom-1 left-0 w-full"
+                height="8"
+                viewBox="0 0 200 8"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M0,6 C50,0 150,0 200,6"
+                  stroke="#10b981"
+                  strokeWidth="2.5"
+                  fill="none"
+                  strokeLinecap="round"
+                />
               </svg>
             </span>
           </h1>
@@ -89,43 +99,47 @@ export default function DocPageLayout({
 
         {/* ── Main content grid ────────────────────────────────────────────── */}
         <div className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-
           {/* ── LEFT: Policy nav + TOC ────────────────────────────────────── */}
           <div className="lg:col-span-2 flex flex-col gap-4">
-
             {/* Nav cards — same style as contact info cards */}
             {navItems.map((item) => {
-              const Icon = item.icon
-              const isActive = pathname === item.href
+              const Icon = item.icon;
+              const isActive = pathname === item.href;
               return (
                 <Link key={item.href} href={item.href}>
-                  <div className={`group rounded-2xl border bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 p-5 cursor-pointer
-                    ${isActive
-                      ? 'border-emerald-300 bg-emerald-50/60 shadow-md'
-                      : 'border-slate-200 hover:border-emerald-200'}`}
+                  <div
+                    className={`group rounded-2xl border bg-white/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 p-5 cursor-pointer
+                    ${
+                      isActive
+                        ? "border-emerald-300 bg-emerald-50/60 shadow-md"
+                        : "border-slate-200 hover:border-emerald-200"
+                    }`}
                   >
                     <div className="flex items-center gap-4">
-                      <div className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors
-                        ${isActive
-                          ? 'bg-emerald-100'
-                          : 'bg-emerald-50 group-hover:bg-emerald-100'}`}
+                      <div
+                        className={`flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition-colors
+                        ${
+                          isActive ? "bg-emerald-100" : "bg-emerald-50 group-hover:bg-emerald-100"
+                        }`}
                       >
                         <Icon className="w-5 h-5 text-emerald-600" />
                       </div>
                       <div className="flex-1">
-                        <p className={`text-sm font-semibold transition-colors
-                          ${isActive ? 'text-emerald-700' : 'text-slate-800 group-hover:text-emerald-600'}`}
+                        <p
+                          className={`text-sm font-semibold transition-colors
+                          ${isActive ? "text-emerald-700" : "text-slate-800 group-hover:text-emerald-600"}`}
                         >
                           {item.name}
                         </p>
                       </div>
-                      <ChevronRight className={`w-4 h-4 transition-colors
-                        ${isActive ? 'text-emerald-500' : 'text-slate-300 group-hover:text-emerald-400'}`}
+                      <ChevronRight
+                        className={`w-4 h-4 transition-colors
+                        ${isActive ? "text-emerald-500" : "text-slate-300 group-hover:text-emerald-400"}`}
                       />
                     </div>
                   </div>
                 </Link>
-              )
+              );
             })}
 
             {/* TOC card — same green-tinted style as the "Tips" card on contact */}
@@ -151,7 +165,6 @@ export default function DocPageLayout({
 
           {/* ── RIGHT: Main document card — mac-window style like contact form ── */}
           <div className="lg:col-span-3 rounded-3xl border border-slate-200 bg-white/90 backdrop-blur-xl shadow-xl shadow-slate-900/5 overflow-hidden">
-
             {/* Mac window title bar */}
             <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100 bg-white/95">
               <span className="w-3 h-3 rounded-full bg-red-400" />
@@ -162,9 +175,7 @@ export default function DocPageLayout({
 
             {/* Document content */}
             <div className="p-7 sm:p-10">
-              <article className="space-y-10 text-slate-600 leading-relaxed">
-                {children}
-              </article>
+              <article className="space-y-10 text-slate-600 leading-relaxed">{children}</article>
             </div>
           </div>
         </div>
@@ -172,5 +183,5 @@ export default function DocPageLayout({
 
       <Footer />
     </div>
-  )
+  );
 }

@@ -8,13 +8,13 @@ export default async function Page() {
   await auth.protect();
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[#f5f8f6]">
       <Header />
-      <main className="flex-1 bg-[#f5f8f6] pt-20 dark:bg-background sm:pt-24">
+      <main className="flex-1">
         <FileUpload />
         <ResultModal />
       </main>
-      <Footer themed />
+      <Footer />
     </div>
   );
 }

@@ -49,9 +49,9 @@ export const ProPlan = ({
   };
 
   return (
-    <div className="relative rounded-2xl p-8 text-left bg-linear-to-br from-primary to-primary/80 text-primary-foreground shadow-2xl">
+    <div className="relative rounded-2xl p-8 text-left bg-gradient-to-br from-[#047857] to-[#10b981] text-white shadow-2xl shadow-emerald-950/15">
       {/* Most Popular Badge */}
-      <span className="absolute -top-3 right-6 bg-card text-primary border-2 border-ring text-xs font-semibold px-3 py-1 rounded-full">
+      <span className="absolute -top-3 right-6 bg-white text-[#047857] border-2 border-emerald-200 text-xs font-semibold px-3 py-1 rounded-full">
         Most popular
       </span>
 
@@ -60,12 +60,12 @@ export const ProPlan = ({
         <span className="flex items-center gap-2">
           Pro
           <FiInfo
-            className="w-4 h-4 cursor-pointer hover:text-primary-foreground/75"
+            className="w-4 h-4 cursor-pointer hover:text-emerald-100"
             onClick={() => setShowInfo(!showInfo)}
           />
         </span>
         {isPro && (
-          <span className="bg-secondary text-secondary-foreground text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider animate-pulse uppercase">
+          <span className="bg-white/20 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tracking-wider animate-pulse uppercase">
             Active Plan
           </span>
         )}
@@ -95,12 +95,12 @@ export const ProPlan = ({
       )}
 
       {/* Description */}
-      <p className="mt-2 text-primary-foreground">For professionals & frequent use.</p>
+      <p className="mt-2 text-emerald-50">For professionals & frequent use.</p>
 
       {/* Price */}
       <div className="mt-6 text-4xl font-semibold">
         {price}
-        <span className="text-base font-normal text-primary-foreground">
+        <span className="text-base font-normal text-emerald-100">
           /{billing === "monthly" ? "month" : "year"}
         </span>
       </div>
@@ -114,7 +114,7 @@ export const ProPlan = ({
           "Priority processing",
         ].map((item) => (
           <li key={item} className="flex items-center gap-3">
-            <FiCheckCircle className="text-primary-foreground w-5 h-5" />
+            <FiCheckCircle className="text-emerald-100 w-5 h-5" />
             {item}
           </li>
         ))}
@@ -133,7 +133,7 @@ export const ProPlan = ({
               );
             }
           }}
-          className="mt-8 w-full font-semibold shadow-md bg-card text-accent-foreground hover:bg-accent cursor-pointer"
+          className="mt-8 w-full font-semibold shadow-md bg-white text-[#047857] hover:bg-emerald-50 cursor-pointer"
         >
           Manage Subscription
         </Button>
@@ -141,7 +141,7 @@ export const ProPlan = ({
         <Button
           onClick={handleUpgrade}
           disabled={!checkoutEnabled || loading}
-          className="mt-8 w-full font-semibold shadow-md bg-card text-accent-foreground hover:bg-accent cursor-pointer disabled:opacity-50"
+          className="mt-8 w-full font-semibold shadow-md bg-white text-[#047857] hover:bg-emerald-50 cursor-pointer disabled:opacity-70"
         >
           {!checkoutEnabled
             ? "Checkout unavailable"
