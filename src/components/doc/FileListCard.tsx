@@ -39,7 +39,7 @@ export default function FileListCard({
       </div>
 
       {selectedFiles.length ? (
-        <ol className="my-4 max-h-[250px] flex-1 space-y-2 overflow-y-auto pr-1">
+        <ol className="my-4 max-h-[196px] flex-1 space-y-2 overflow-y-auto pr-1">
           {selectedFiles.map((file, index) => (
             <FileItem
               key={`${index}:${file.name}:${file.lastModified}`}

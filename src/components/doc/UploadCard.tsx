@@ -25,7 +25,7 @@ export default function UploadCard({
   return (
     <section
       aria-label="Add PDF statements"
-      className="rounded-[22px] border border-border bg-card p-3 shadow-[0_12px_30px_-24px_rgba(20,50,39,0.26)] sm:p-4"
+      className="flex flex-col rounded-[22px] border border-border bg-card p-3 shadow-[0_12px_30px_-24px_rgba(20,50,39,0.26)] sm:p-4"
     >
       <div
         onDragOver={(event) => {
@@ -36,7 +36,7 @@ export default function UploadCard({
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
         }}
         onDrop={handleDrop}
-        className={`flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-10 text-center transition-colors sm:min-h-[358px] ${
+        className={`flex flex-1 min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-10 text-center transition-colors sm:min-h-[358px] ${
           dragging && !disabled
             ? "border-emerald-600 bg-emerald-100 dark:border-emerald-300 dark:bg-emerald-950"
             : "border-emerald-200 bg-linear-to-b from-[#f7fcf9] to-[#edf8f2] dark:border-emerald-500/30 dark:from-emerald-950/30 dark:to-emerald-950/55"
