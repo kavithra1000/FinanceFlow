@@ -14,3 +14,94 @@ model UserUsage {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 }
+
+model BillingCustomer {
+  id               String   @id @default(cuid())
+  userId           String
+  environment      String
+  paddleCustomerId String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([environment, userId])
+  @@unique([environment, paddleCustomerId])
+}
+
+model CheckoutIntent {
+  id                  String   @id @default(cuid())
+  userId              String
+  environment         String
+  planKey             String
+  paddleTransactionId String?
+  status              String   @default("pending")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([environment, paddleTransactionId])
+  @@index([userId, environment])
+}
+
+model BillingSubscription {
+  id                   String    @id @default(cuid())
+  userId               String
+  environment          String
+  paddleSubscriptionId String
+  paddleCustomerId     String
+  priceId              String
+  status               String
+  currentPeriodStart   DateTime?
+  currentPeriodEnd     DateTime?
+  scheduledAction      String?
+  scheduledEffectiveAt DateTime?
+  lastEventOccurredAt  DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([environment, paddleSubscriptionId])
+  @@index([userId, environment])
+}
+
+model BillingEvent {
+  id               String    @id @default(cuid())
+  environment      String
+  eventId          String
+  eventType        String
+  occurredAt       DateTime
+  entityId         String?
+  processingStatus String    @default("pending")
+  retryCount       Int       @default(0)
+  processedAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@unique([environment, eventId])
+  @@index([processingStatus, createdAt])
+}
+
+model UsageWindow {
+  id          String   @id @default(cuid())
+  userId      String
+  environment String
+  periodStart DateTime
+  periodEnd   DateTime
+  allowance   Int
+  used        Int      @default(0)
+  sourceKey   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, sourceKey])
+  @@index([userId, environment, periodEnd])
+}
+
+model CreditLedger {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  amount    Int
+  sourceKey String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, sourceKey])
+  @@index([userId, createdAt])
+}

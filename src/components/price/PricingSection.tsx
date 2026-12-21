@@ -85,7 +85,7 @@ const PricingSection = ({ checkoutEnabled = false }: { checkoutEnabled?: boolean
         >
           Yearly{" "}
           <span className={billing === "yearly" ? "text-emerald-100" : "text-[#047857]"}>
-            (Save 20%)
+            (Save 27%)
           </span>
         </button>
       </div>

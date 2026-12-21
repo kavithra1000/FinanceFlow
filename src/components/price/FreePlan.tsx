@@ -13,8 +13,8 @@ export const FreePlan = () => {
       <ul className="mt-8 space-y-3 text-slate-700">
         {[
           "5 free PDF conversions",
-          "Basic table extraction",
-          "Secure processing",
+          "Up to 20 pages per PDF",
+          "Excel, CSV & JSON exports",
           "No credit card required",
         ].map((item) => (
           <li key={item} className="flex items-center gap-3">

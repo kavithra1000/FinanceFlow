@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FiCheckCircle, FiInfo } from "react-icons/fi";
 import { Button } from "../ui/button";
 import { useState } from "react";
@@ -73,20 +74,20 @@ export const ProPlan = ({
 
       {/* Tooltip / Modal */}
       {showInfo && (
-        <div className="absolute top-10 left-24 w-64 p-4 bg-secondary text-secondary-foreground rounded-lg shadow-lg text-sm z-50">
+        <div className="absolute top-10 left-24 w-64 p-4 bg-white text-slate-700 border border-[#e5eae7] rounded-xl shadow-lg text-sm z-50">
           <p>
-            Payments are processed securely via <strong>Lemon Squeezy</strong>. We never store your
-            payment info.
+            Payments are processed securely via <strong>Paddle</strong>. We never store your payment
+            info.
           </p>
           <p className="mt-2">
-            Upgrade or cancel anytime. Free plan available forever. Pro plan is for professionals &
-            frequent use.
-          </p>
-          <p className="mt-2">
-            Refunds follow Lemon Squeezy&apos;s policy. Contact us for any issues.
+            Upgrade or cancel anytime. Refunds follow our{" "}
+            <Link href="/refund" className="text-[#047857] font-semibold underline">
+              14-day Refund Policy
+            </Link>
+            .
           </p>
           <button
-            className="mt-2 text-primary font-semibold underline"
+            className="mt-2 text-[#047857] font-semibold underline"
             onClick={() => setShowInfo(false)}
           >
             Close
@@ -108,10 +109,10 @@ export const ProPlan = ({
       {/* Features */}
       <ul className="mt-8 space-y-3">
         {[
-          "Unlimited conversions",
-          "Large files supported",
-          "High-accuracy extraction",
-          "Priority processing",
+          "100 PDF conversions / month",
+          "Batch up to 10 PDFs at once",
+          "Excel, CSV & JSON exports",
+          "Priority email support",
         ].map((item) => (
           <li key={item} className="flex items-center gap-3">
             <FiCheckCircle className="text-emerald-100 w-5 h-5" />
