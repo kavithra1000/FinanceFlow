@@ -4,17 +4,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PDF_UPLOAD_REQUEST_BYTES, PDF_UPLOAD_LIMITS } from "@/lib/pdf-upload-limits";
 import { POST } from "./route";
 
-const { auth, getUser, upsert, updateMany, findUnique, getDocumentProxy, extractText, destroy } =
-  vi.hoisted(() => ({
-    auth: vi.fn(),
-    getUser: vi.fn(),
-    upsert: vi.fn(),
-    updateMany: vi.fn(),
-    findUnique: vi.fn(),
-    getDocumentProxy: vi.fn(),
-    extractText: vi.fn(),
-    destroy: vi.fn(),
-  }));
+const {
+  auth,
+  getUser,
+  upsert,
+  updateMany,
+  findUnique,
+  findSub,
+  findWindow,
+  updateWindowMany,
+  getDocumentProxy,
+  extractText,
+  destroy,
+} = vi.hoisted(() => ({
+  auth: vi.fn(),
+  getUser: vi.fn(),
+  upsert: vi.fn(),
+  updateMany: vi.fn(),
+  findUnique: vi.fn(),
+  findSub: vi.fn(),
+  findWindow: vi.fn(),
+  updateWindowMany: vi.fn(),
+  getDocumentProxy: vi.fn(),
+  extractText: vi.fn(),
+  destroy: vi.fn(),
+}));
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth,
@@ -23,7 +37,11 @@ vi.mock("@clerk/nextjs/server", () => ({
   }),
 }));
 vi.mock("@/lib/db", () => ({
-  db: { userUsage: { upsert, updateMany, findUnique } },
+  db: {
+    userUsage: { upsert, updateMany, findUnique },
+    billingSubscription: { findFirst: findSub },
+    usageWindow: { findFirst: findWindow, updateMany: updateWindowMany },
+  },
 }));
 vi.mock("unpdf", () => ({ getDocumentProxy, extractText }));
 
@@ -75,6 +93,9 @@ describe("conversion uploads", () => {
     upsert.mockReset().mockResolvedValue({ userId: "fixture-user", filesProcessed: 0 });
     updateMany.mockReset().mockResolvedValue({ count: 1 });
     findUnique.mockReset().mockResolvedValue({ userId: "fixture-user", filesProcessed: 5 });
+    findSub.mockReset().mockResolvedValue(null);
+    findWindow.mockReset().mockResolvedValue(null);
+    updateWindowMany.mockReset().mockResolvedValue({ count: 1 });
     getDocumentProxy.mockReset().mockImplementation(async (data: Uint8Array) => {
       if (data[8] === 0) throw new Error(privateDetails.join(" "));
       return { destroy };
@@ -342,6 +363,49 @@ describe("conversion uploads", () => {
 
     expect(response.status).toBe(503);
     expect((await response.json()).code).toBe("CONVERSION_DISABLED");
+    expect(getDocumentProxy).not.toHaveBeenCalled();
+  });
+
+  it("uses UsageWindow for Pro users when ENABLE_BILLING_ENTITLEMENTS is true", async () => {
+    vi.stubEnv("ENABLE_BILLING_ENTITLEMENTS", "true");
+    findSub.mockResolvedValueOnce({ id: "sub_1", status: "active" });
+    findWindow.mockResolvedValueOnce({ id: "win_1", allowance: 100, used: 10 });
+    const { generateContent } = new GoogleGenAI({}).models;
+    vi.mocked(generateContent)
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          transactions: [{ date: "2026-01-15", description: "Synthetic item", debit: 10 }],
+        }),
+      } as Awaited<ReturnType<typeof generateContent>>)
+      .mockResolvedValueOnce({
+        text: JSON.stringify({ transactions: [] }),
+      } as Awaited<ReturnType<typeof generateContent>>);
+
+    const response = await POST(upload(pdf(1), pdf(2)));
+    vi.unstubAllEnvs();
+
+    expect(response.status).toBe(200);
+    expect(updateWindowMany).toHaveBeenNthCalledWith(1, {
+      where: { id: "win_1", used: { lte: 98 } },
+      data: { used: { increment: 2 } },
+    });
+    expect(updateWindowMany).toHaveBeenNthCalledWith(2, {
+      where: { id: "win_1", used: { gte: 1 } },
+      data: { used: { decrement: 1 } },
+    });
+  });
+
+  it("rejects Pro users when UsageWindow allowance is exhausted", async () => {
+    vi.stubEnv("ENABLE_BILLING_ENTITLEMENTS", "true");
+    findSub.mockResolvedValueOnce({ id: "sub_1", status: "active" });
+    findWindow.mockResolvedValueOnce({ id: "win_1", allowance: 100, used: 100 });
+    updateWindowMany.mockResolvedValueOnce({ count: 0 });
+
+    const response = await POST(upload(pdf(1)));
+    vi.unstubAllEnvs();
+
+    expect(response.status).toBe(403);
+    expect((await response.json()).code).toBe("PRO_LIMIT_EXCEEDED");
     expect(getDocumentProxy).not.toHaveBeenCalled();
   });
 });

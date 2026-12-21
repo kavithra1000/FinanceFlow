@@ -7,6 +7,12 @@ import { db } from "@/lib/db";
 import type { ConversionSummary } from "@/types/conversion";
 import { pdfUploadFailure } from "@/lib/pdf-upload-limits";
 import { realConversionEnabled } from "@/lib/conversion-config";
+import {
+  billingEntitlementsEnabled,
+  getActiveUsageWindow,
+  releaseProQuota,
+  reserveProQuotaForWindow,
+} from "@/lib/entitlements";
 import { readPdfUpload } from "./read-pdf-upload";
 
 const MAX_FREE_FILES = 5;
@@ -45,11 +51,32 @@ export async function POST(req: NextRequest) {
     }
     const { files } = upload;
 
-    const client = await clerkClient();
-    const user = await client.users.getUser(userId);
-    const isPro = user.publicMetadata?.isPro === true;
-
+    let isPro = false;
+    let reservedProWindowId: string | null = null;
     let reservedFreeFiles = 0;
+
+    if (billingEntitlementsEnabled()) {
+      const activeWindow = await getActiveUsageWindow(userId);
+      if (activeWindow) {
+        isPro = true;
+        const proReservation = await reserveProQuotaForWindow(activeWindow, files.length);
+        if (!proReservation.ok) {
+          return failure(
+            403,
+            "PRO_LIMIT_EXCEEDED",
+            proReservation.remaining > 0
+              ? `Your monthly Pro allowance has room for ${proReservation.remaining} more ${proReservation.remaining === 1 ? "PDF" : "PDFs"}.`
+              : "You've used all your Pro conversions for this billing period.",
+          );
+        }
+        reservedProWindowId = proReservation.windowId;
+      }
+    } else {
+      const client = await clerkClient();
+      const user = await client.users.getUser(userId);
+      isPro = user.publicMetadata?.isPro === true;
+    }
+
     if (!isPro) {
       await db.userUsage.upsert({
         where: { userId },
@@ -81,6 +108,9 @@ export async function POST(req: NextRequest) {
     try {
       ({ success, failed } = await processFilesBatch(files));
     } catch (error) {
+      if (reservedProWindowId) {
+        await releaseProQuota(reservedProWindowId, files.length).catch(() => {});
+      }
       if (reservedFreeFiles > 0) {
         await releaseFreeQuota(userId, reservedFreeFiles).catch(() => {});
       }
@@ -92,6 +122,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Refund quota for files that failed to convert.
+    if (reservedProWindowId && failed.length > 0) {
+      await releaseProQuota(reservedProWindowId, Math.min(files.length, failed.length));
+    }
     if (reservedFreeFiles > 0 && failed.length > 0) {
       await releaseFreeQuota(userId, Math.min(reservedFreeFiles, failed.length));
     }

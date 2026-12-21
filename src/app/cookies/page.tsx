@@ -71,7 +71,7 @@ export default function CookiesPage() {
               category: "Strictly Necessary",
               purpose:
                 "Required for signing in, checking account authorization, and securing checkout.",
-              example: "__session / Clerk, lemonsqueezy.com",
+              example: "__session / Clerk, paddle.com",
               color: "text-emerald-700 bg-emerald-50",
             },
             {

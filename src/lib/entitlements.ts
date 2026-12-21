@@ -36,7 +36,13 @@ export async function reserveProQuota(
 ): Promise<{ ok: true; windowId: string } | { ok: false; remaining: number }> {
   const window = await getActiveUsageWindow(userId, now);
   if (!window) return { ok: false, remaining: 0 };
+  return reserveProQuotaForWindow(window, fileCount);
+}
 
+export async function reserveProQuotaForWindow(
+  window: { id: string; allowance: number; used: number },
+  fileCount: number,
+): Promise<{ ok: true; windowId: string } | { ok: false; remaining: number }> {
   const updated = await db.usageWindow.updateMany({
     where: {
       id: window.id,
