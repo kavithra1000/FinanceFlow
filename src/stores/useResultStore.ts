@@ -1,6 +1,9 @@
 // src/stores/useResultStore.ts
 import { create } from "zustand";
 import type { ConversionSummary } from "@/types/conversion";
+import type { TransactionRow } from "@/types/transaction";
+
+export type { TransactionRow };
 
 // -------------------- Types --------------------
 export interface ResultFile {
@@ -8,15 +11,6 @@ export interface ResultFile {
   url: string;
   size: number;
   type: string;
-}
-
-export interface TransactionRow {
-  id?: string;
-  date: string;
-  description: string;
-  debit?: number;
-  credit?: number;
-  balance?: number;
 }
 
 interface ResultState {

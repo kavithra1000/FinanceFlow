@@ -1,16 +1,35 @@
 // src/utils/excel-tools.ts
-import * as XLSX from 'xlsx';
-import type { TransactionRow } from '@/types/transaction';
+import * as XLSX from "xlsx";
+import type { TransactionRow } from "@/types/transaction";
+
+const FORMULA_PREFIX_PATTERN = /^[\t\r ]*[=+\-@]/;
+
+/**
+ * Neutralize spreadsheet formula-injection prefixes on text cells for CSV readers
+ * while leaving numeric columns untouched so negative amounts remain numeric.
+ */
+export function neutralizeCsvText(value: string): string {
+  if (!value) return "";
+  return FORMULA_PREFIX_PATTERN.test(value) ? `'${value}` : value;
+}
+
+function toExportRows(data: TransactionRow[], escapeCsvText: boolean) {
+  return data.map((row) => ({
+    date: escapeCsvText ? neutralizeCsvText(row.date) : row.date,
+    description: escapeCsvText ? neutralizeCsvText(row.description) : row.description,
+    debit: typeof row.debit === "number" ? row.debit : undefined,
+    credit: typeof row.credit === "number" ? row.credit : undefined,
+    balance: typeof row.balance === "number" ? row.balance : undefined,
+  }));
+}
 
 export function createExcelBuffer(data: TransactionRow[]): Buffer {
-  // Use explicit headers to ensure consistent column ordering
-  const worksheet = XLSX.utils.json_to_sheet(data, {
-    header: ['date', 'description', 'debit', 'credit', 'balance']
+  const worksheet = XLSX.utils.json_to_sheet(toExportRows(data, false), {
+    header: ["date", "description", "debit", "credit", "balance"],
   });
 
   // Set explicit column widths to prevent #### issue in Excel
-  // wch is 'width in characters'
-  worksheet['!cols'] = [
+  worksheet["!cols"] = [
     { wch: 12 }, // Date (YYYY-MM-DD fits in 10-12)
     { wch: 45 }, // Description (Longer for bank descriptions)
     { wch: 12 }, // Debit
@@ -19,19 +38,18 @@ export function createExcelBuffer(data: TransactionRow[]): Buffer {
   ];
 
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Bank Transactions');
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Bank Transactions");
 
-  return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
+  return XLSX.write(workbook, { type: "buffer", bookType: "xlsx" });
 }
 
 export function createCsvBuffer(data: TransactionRow[]): string {
-  const worksheet = XLSX.utils.json_to_sheet(data, {
-    header: ['date', 'description', 'debit', 'credit', 'balance']
+  const worksheet = XLSX.utils.json_to_sheet(toExportRows(data, true), {
+    header: ["date", "description", "debit", "credit", "balance"],
   });
-  
+
   const csv = XLSX.utils.sheet_to_csv(worksheet);
-  
-  // Add UTF-8 BOM (Byte Order Mark) to help Excel recognize the file's encoding 
-  // and handle types (like dates) more gracefully.
+
+  // Add UTF-8 BOM (Byte Order Mark) to help Excel recognize the file's encoding.
   return "\ufeff" + csv;
 }

@@ -1,8 +1,9 @@
 // src/types/transaction.ts
 export interface TransactionRow {
-  date: string;          // or Date (string is safer for Excel)
+  id?: string;
+  date: string; // ISO or statement date string (safer for spreadsheet export)
   description: string;
-  debit?: number;
-  credit?: number;
-  balance?: number;
+  debit?: number | null;
+  credit?: number | null;
+  balance?: number | null;
 }

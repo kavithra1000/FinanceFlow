@@ -1,5 +1,6 @@
 // src/services/ai-service.ts
 import { GoogleGenAI, type Part } from "@google/genai";
+import { requiresOCR } from "@/services/ocr";
 import type { TransactionRow } from "@/types/transaction";
 
 let client: GoogleGenAI | undefined;
@@ -18,24 +19,65 @@ const transactionSchema = {
             description: "Details or description of the transaction.",
           },
           debit: {
-            type: "number",
-            description: "Debit amount (outgoing/withdrawn money). Set to 0 if none.",
+            type: ["number", "null"],
+            description: "Debit amount (outgoing/withdrawn money). Set to 0 or null if none.",
           },
           credit: {
-            type: "number",
-            description: "Credit amount (incoming/deposited money). Set to 0 if none.",
+            type: ["number", "null"],
+            description: "Credit amount (incoming/deposited money). Set to 0 or null if none.",
           },
           balance: {
-            type: "number",
-            description: "Running balance after the transaction. Set to 0 if none.",
+            type: ["number", "null"],
+            description:
+              "Running balance after the transaction. Set to null if no balance is shown.",
           },
         },
-        required: ["date", "description", "debit", "credit", "balance"],
+        required: ["date", "description", "debit", "credit"],
       },
     },
   },
   required: ["transactions"],
 };
+
+function isOptionalFiniteNumber(value: unknown): value is number | null | undefined {
+  return (
+    value === undefined || value === null || (typeof value === "number" && Number.isFinite(value))
+  );
+}
+
+function parseAiTransactions(outputText: string): TransactionRow[] {
+  const parsed: unknown = JSON.parse(outputText);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Malformed AI response");
+  }
+  const rawTransactions = (parsed as { transactions?: unknown }).transactions;
+  if (!Array.isArray(rawTransactions)) {
+    throw new Error("Missing transactions array");
+  }
+
+  const rows: TransactionRow[] = [];
+  for (const item of rawTransactions) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const row = item as Record<string, unknown>;
+    if (
+      typeof row.date !== "string" ||
+      typeof row.description !== "string" ||
+      !isOptionalFiniteNumber(row.debit) ||
+      !isOptionalFiniteNumber(row.credit) ||
+      !isOptionalFiniteNumber(row.balance)
+    ) {
+      continue;
+    }
+    rows.push({
+      date: row.date,
+      description: row.description,
+      debit: row.debit ?? undefined,
+      credit: row.credit ?? undefined,
+      balance: row.balance ?? undefined,
+    });
+  }
+  return rows;
+}
 
 export async function getStructuredData(
   rawText: string,
@@ -46,12 +88,12 @@ export async function getStructuredData(
     client ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const parts: Part[] = [
       {
-        text: `You are a bank statement parser. Extract ALL transactions from the provided content into the requested schema.`,
+        text: `You are a bank statement parser. Extract ALL transactions from the provided content into the requested schema. Column alignment is preserved with spaces: map Withdrawals/Money Out to debit and Deposits/Money In to credit. Verify direction using the running balance when present (increasing balance = credit, decreasing balance = debit). Do not invent values; leave balance as null if it is not shown.`,
       },
     ];
 
     // If text is poor or missing, and we have a buffer, use visual processing
-    if (fileBuffer && rawText.length < 100) {
+    if (fileBuffer && requiresOCR(rawText)) {
       parts.push({
         inlineData: {
           data: fileBuffer.toString("base64"),
@@ -82,8 +124,7 @@ export async function getStructuredData(
       throw new Error("AI returned no content");
     }
 
-    const parsed = JSON.parse(outputText);
-    return (parsed.transactions as TransactionRow[]) || [];
+    return parseAiTransactions(outputText);
   } catch (error: unknown) {
     if (error && typeof error === "object") {
       const err = error as { status?: number };

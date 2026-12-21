@@ -32,3 +32,48 @@ it("converts synthetic statement text using the mocked Gemini client", async () 
     }),
   );
 });
+
+it("preserves unknown balances as undefined and drops malformed rows", async () => {
+  const { generateContent } = new GoogleGenAI({}).models;
+  vi.mocked(generateContent).mockResolvedValue({
+    text: JSON.stringify({
+      transactions: [
+        {
+          date: "2026-01-15",
+          description: "Synthetic purchase",
+          debit: 25,
+          credit: 0,
+          balance: null,
+        },
+        {
+          date: 12345,
+          description: "Invalid row",
+        },
+      ],
+    }),
+  } as Awaited<ReturnType<typeof generateContent>>);
+
+  const result = await getStructuredData(
+    "Example Bank statement: 2026-01-15 Synthetic purchase 25.00",
+  );
+  expect(result).toEqual([
+    {
+      date: "2026-01-15",
+      description: "Synthetic purchase",
+      debit: 25,
+      credit: 0,
+      balance: undefined,
+    },
+  ]);
+});
+
+it("rejects malformed provider JSON payloads", async () => {
+  const { generateContent } = new GoogleGenAI({}).models;
+  vi.mocked(generateContent).mockResolvedValue({
+    text: JSON.stringify({ unexpected: [] }),
+  } as Awaited<ReturnType<typeof generateContent>>);
+
+  await expect(getStructuredData("Example Bank statement")).rejects.toThrow(
+    "Transaction extraction failed.",
+  );
+});

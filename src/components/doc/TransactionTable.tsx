@@ -77,7 +77,7 @@ const TransactionTable: React.FC = () => {
                 <input
                   type="number"
                   aria-label={`Debit for row ${index + 1}`}
-                  value={tx.debit === 0 ? "" : tx.debit}
+                  value={tx.debit == null || tx.debit === 0 ? "" : tx.debit}
                   placeholder="0"
                   step="0.01"
                   onFocus={(e) => e.target.select()}
@@ -95,7 +95,7 @@ const TransactionTable: React.FC = () => {
                 <input
                   type="number"
                   aria-label={`Credit for row ${index + 1}`}
-                  value={tx.credit === 0 ? "" : tx.credit}
+                  value={tx.credit == null || tx.credit === 0 ? "" : tx.credit}
                   placeholder="0"
                   step="0.01"
                   onFocus={(e) => e.target.select()}

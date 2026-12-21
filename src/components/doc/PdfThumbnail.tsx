@@ -3,8 +3,11 @@
 import { useEffect, useRef } from "react";
 import * as pdfjsLib from "pdfjs-dist";
 
-// ✅ Use CDN worker (fixes module error)
-pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
+// Bundle the pdf.js worker locally instead of relying on a third-party CDN.
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url,
+).toString();
 
 interface PdfThumbnailProps {
   file: File;

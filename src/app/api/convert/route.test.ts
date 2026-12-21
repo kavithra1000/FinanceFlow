@@ -4,20 +4,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MAX_PDF_UPLOAD_REQUEST_BYTES, PDF_UPLOAD_LIMITS } from "@/lib/pdf-upload-limits";
 import { POST } from "./route";
 
-const { auth, getDocumentProxy, extractText, destroy } = vi.hoisted(() => ({
-  auth: vi.fn(),
-  getDocumentProxy: vi.fn(),
-  extractText: vi.fn(),
-  destroy: vi.fn(),
-}));
+const { auth, getUser, upsert, updateMany, findUnique, getDocumentProxy, extractText, destroy } =
+  vi.hoisted(() => ({
+    auth: vi.fn(),
+    getUser: vi.fn(),
+    upsert: vi.fn(),
+    updateMany: vi.fn(),
+    findUnique: vi.fn(),
+    getDocumentProxy: vi.fn(),
+    extractText: vi.fn(),
+    destroy: vi.fn(),
+  }));
 
 vi.mock("@clerk/nextjs/server", () => ({
   auth,
   clerkClient: async () => ({
-    users: { getUser: async () => ({ publicMetadata: { isPro: true } }) },
+    users: { getUser },
   }),
 }));
-vi.mock("@/lib/db", () => ({ db: {} }));
+vi.mock("@/lib/db", () => ({
+  db: { userUsage: { upsert, updateMany, findUnique } },
+}));
 vi.mock("unpdf", () => ({ getDocumentProxy, extractText }));
 
 const privateDetails = [
@@ -64,6 +71,10 @@ function expectNoPrivateDetails(responseBody: unknown, logs: ReturnType<typeof c
 describe("conversion uploads", () => {
   beforeEach(() => {
     auth.mockResolvedValue({ userId: "fixture-user" });
+    getUser.mockResolvedValue({ publicMetadata: { isPro: true } });
+    upsert.mockReset().mockResolvedValue({ userId: "fixture-user", filesProcessed: 0 });
+    updateMany.mockReset().mockResolvedValue({ count: 1 });
+    findUnique.mockReset().mockResolvedValue({ userId: "fixture-user", filesProcessed: 5 });
     getDocumentProxy.mockReset().mockImplementation(async (data: Uint8Array) => {
       if (data[8] === 0) throw new Error(privateDetails.join(" "));
       return { destroy };
@@ -272,4 +283,40 @@ describe("conversion uploads", () => {
       expect(new GoogleGenAI({}).models.generateContent).not.toHaveBeenCalled();
     },
   );
+
+  it("reserves free quota atomically and refunds failed files", async () => {
+    getUser.mockResolvedValue({ publicMetadata: { isPro: false } });
+    const { generateContent } = new GoogleGenAI({}).models;
+    vi.mocked(generateContent)
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          transactions: [{ date: "2026-01-15", description: "Synthetic item", debit: 10 }],
+        }),
+      } as Awaited<ReturnType<typeof generateContent>>)
+      .mockResolvedValueOnce({
+        text: JSON.stringify({ transactions: [] }),
+      } as Awaited<ReturnType<typeof generateContent>>);
+
+    const response = await POST(upload(pdf(1), pdf(2)));
+    expect(response.status).toBe(200);
+    expect(updateMany).toHaveBeenNthCalledWith(1, {
+      where: { userId: "fixture-user", filesProcessed: { lte: 3 } },
+      data: { filesProcessed: { increment: 2 } },
+    });
+    expect(updateMany).toHaveBeenNthCalledWith(2, {
+      where: { userId: "fixture-user", filesProcessed: { gte: 1 } },
+      data: { filesProcessed: { decrement: 1 } },
+    });
+  });
+
+  it("rejects free users when atomic quota reservation fails", async () => {
+    getUser.mockResolvedValue({ publicMetadata: { isPro: false } });
+    updateMany.mockResolvedValueOnce({ count: 0 });
+    findUnique.mockResolvedValueOnce({ userId: "fixture-user", filesProcessed: 5 });
+
+    const response = await POST(upload(pdf(1)));
+    expect(response.status).toBe(403);
+    expect((await response.json()).code).toBe("FREE_LIMIT_EXCEEDED");
+    expect(getDocumentProxy).not.toHaveBeenCalled();
+  });
 });
