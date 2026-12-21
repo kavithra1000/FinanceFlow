@@ -15,6 +15,18 @@ const TransactionTable: React.FC = () => {
     setTransactions(newTransactions);
   };
 
+  const parseNonNegativeAmount = (raw: string): number => {
+    if (raw === "") return 0;
+    const parsed = Number.parseFloat(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+  };
+
+  const blockMinusKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "-" || event.key === "e" || event.key === "E") {
+      event.preventDefault();
+    }
+  };
+
   const handleInputChange = (
     index: number,
     field: keyof TransactionRow,
@@ -97,17 +109,15 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="number"
+                  min={0}
                   aria-label={`Debit for row ${index + 1}`}
                   value={tx.debit == null || tx.debit === 0 ? "" : tx.debit}
                   placeholder="0"
                   step="0.01"
                   onFocus={(e) => e.target.select()}
+                  onKeyDown={blockMinusKey}
                   onChange={(e) =>
-                    handleInputChange(
-                      index,
-                      "debit",
-                      e.target.value === "" ? 0 : parseFloat(e.target.value),
-                    )
+                    handleInputChange(index, "debit", parseNonNegativeAmount(e.target.value))
                   }
                   className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
@@ -115,17 +125,15 @@ const TransactionTable: React.FC = () => {
               <td className="px-4 py-2">
                 <input
                   type="number"
+                  min={0}
                   aria-label={`Credit for row ${index + 1}`}
                   value={tx.credit == null || tx.credit === 0 ? "" : tx.credit}
                   placeholder="0"
                   step="0.01"
                   onFocus={(e) => e.target.select()}
+                  onKeyDown={blockMinusKey}
                   onChange={(e) =>
-                    handleInputChange(
-                      index,
-                      "credit",
-                      e.target.value === "" ? 0 : parseFloat(e.target.value),
-                    )
+                    handleInputChange(index, "credit", parseNonNegativeAmount(e.target.value))
                   }
                   className="w-full bg-transparent border-none focus:ring-1 focus:ring-ring rounded p-1 text-sm outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 />

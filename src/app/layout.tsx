@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./fonts.css";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
+import { RootThemeProvider } from "@/components/theme-provider";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://finzflow.com"),
@@ -52,7 +53,9 @@ export default function RootLayout({
             crossOrigin="anonymous"
           />
         </head>
-        <body className="font-sans antialiased bg-white text-[#111413]">{children}</body>
+        <body className="font-sans antialiased bg-white text-[#111413]">
+          <RootThemeProvider>{children}</RootThemeProvider>
+        </body>
       </html>
     </ClerkProvider>
   );

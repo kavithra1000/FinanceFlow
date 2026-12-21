@@ -5,7 +5,7 @@ import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 
 const attribute = "data-finzflow-theme";
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
+export function RootThemeProvider({ children }: { children: ReactNode }) {
   return (
     <NextThemesProvider
       attribute={attribute}
@@ -14,17 +14,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       enableSystem
       enableColorScheme={false}
     >
-      <ThemeSurface>{children}</ThemeSurface>
+      {children}
     </NextThemesProvider>
   );
+}
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return <ThemeSurface>{children}</ThemeSurface>;
 }
 
 function ThemeSurface({ children }: { children: ReactNode }) {
   const { theme } = useTheme();
 
   useLayoutEffect(() => {
-    // The inline next-themes script handles reloads. Set the marker before
-    // paint as well when the router mounts this scope after navigation.
     const root = document.documentElement;
     if (!theme && root.hasAttribute(attribute)) return;
     const resolved =
